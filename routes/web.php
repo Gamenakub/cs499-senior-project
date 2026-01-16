@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ArticleSyncController;
 
-Route::get('/', function () {
-    return view('article-sync');
-}) -> name('article-sync');
+Route::resource('article-sync', ArticleSyncController::class) -> names('article-sync');

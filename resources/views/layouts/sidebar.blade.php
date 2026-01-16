@@ -16,7 +16,7 @@
             </div>
 
             <nav class="px-4 space-y-1">
-                <a href="{{ route('article-sync')  }}" class="flex items-center gap-3 px-3 py-2 rounded bg-blue-50 text-blue-600">
+                <a href="{{ route('article-sync.index')  }}" class="flex items-center gap-3 px-3 py-2 rounded bg-blue-50 text-blue-600">
                     Article Sync
                 </a>
             </nav>
