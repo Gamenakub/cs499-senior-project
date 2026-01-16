@@ -13,7 +13,6 @@
 
     <div class="flex items-center gap-4">
 
-        {{-- Edit --}}
         <button
             @click="
                 open = true;
@@ -23,8 +22,7 @@
             class="p-2 border rounded-lg hover:bg-gray-50">
             ✏️
         </button>
-
-        {{-- Delete --}}
+        
         <form method="POST"
               action="{{ route('llm-apis.destroy', $api) }}"
               onsubmit="return confirm('Delete this API?')">
@@ -36,7 +34,6 @@
             </button>
         </form>
 
-        {{-- Toggle (ของเดิมคุณใช้ได้ต่อ) --}}
         @include('llm-apis._toggle', ['api' => $api])
 
     </div>

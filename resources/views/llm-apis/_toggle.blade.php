@@ -6,7 +6,6 @@
     x-data="{ active: {{ $api->status === LlmApiStatus::ACTIVE ? 'true' : 'false' }} }"
     class="flex flex-col items-center w-14"
 >
-    {{-- Toggle --}}
     <button
         @click="
             active = !active;
@@ -27,7 +26,6 @@
         ></span>
     </button>
 
-    {{-- Label --}}
     <span
         class="mt-1 text-xs font-medium text-center"
         :class="active ? 'text-green-600' : 'text-gray-400'"
