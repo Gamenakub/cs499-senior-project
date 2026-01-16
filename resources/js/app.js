@@ -1,17 +1,6 @@
-import './bootstrap';
+import './bootstrap'
+import Alpine from 'alpinejs'
 
-document.addEventListener('DOMContentLoaded', () => {
-    const sidebar = document.getElementById('sidebar');
-    const openBtn = document.getElementById('openSidebar');
-    const closeBtn = document.getElementById('closeSidebar');
+window.Alpine = Alpine
 
-    if (!sidebar) return;
-
-    openBtn?.addEventListener('click', () => {
-        sidebar.classList.remove('-translate-x-full');
-    });
-
-    closeBtn?.addEventListener('click', () => {
-        sidebar.classList.add('-translate-x-full');
-    });
-});
+Alpine.start()
