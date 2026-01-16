@@ -7,8 +7,7 @@ Route::get('/', function () {
     return view('article-sync');
 }) -> name('article-sync');
 
-Route::resource('llm-apis', LlmApiController::class)
-    ->except(['create', 'edit', 'show']);
+Route::resource('llm-apis', LlmApiController::class);
 
 Route::patch(
     'llm-apis/{llmApi}/toggle',

@@ -22,7 +22,7 @@
             class="p-2 border rounded-lg hover:bg-gray-50">
             ✏️
         </button>
-        
+
         <form method="POST"
               action="{{ route('llm-apis.destroy', $api) }}"
               onsubmit="return confirm('Delete this API?')">
@@ -34,7 +34,10 @@
             </button>
         </form>
 
-        @include('llm-apis._toggle', ['api' => $api])
+        <x-buttons.toggle-button
+            :active="$api->status === LlmApiStatus::ACTIVE"
+            :url="route('llm-apis.toggle', $api)"
+        />
 
     </div>
 </div>

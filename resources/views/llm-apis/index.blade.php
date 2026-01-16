@@ -38,7 +38,5 @@
             @endforeach
         </div>
 
-        @include('llm-apis._form-modal')
-
     </div>
 @endsection

@@ -25,7 +25,7 @@
 
                 <a href="{{ route('llm-apis.index') }}"
                    class="flex items-center gap-3 px-3 py-2 rounded
-       {{ request()->routeIs('llm-apis.*') ? 'bg-blue-50 text-blue-600' : 'hover:bg-gray-100' }}">
+       {{ request()->routeIs('llm-apis.index') ? 'bg-blue-50 text-blue-600' : 'hover:bg-gray-100' }}">
                     LLM API Management
                 </a>
             </nav>

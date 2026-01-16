@@ -1,23 +1,21 @@
-@php
-    use App\Enums\LlmApiStatus;
-@endphp
-
 <div
-    x-data="{ active: {{ $api->status === LlmApiStatus::ACTIVE ? 'true' : 'false' }} }"
+    x-cloak
+    x-data="{ active: {{ $active ? 'true' : 'false' }} }"
     class="flex flex-col items-center w-14"
 >
     <button
+        type="button"
         @click="
             active = !active;
-            fetch('{{ route('llm-apis.toggle', $api) }}', {
-                method: 'PATCH',
+            fetch('{{ $url }}', {
+                method: '{{ $method }}',
                 headers: {
                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
                     'Accept': 'application/json',
                 }
             });
         "
-        class="relative w-11 h-6 rounded-full transition focus:outline-none"
+        class="relative w-11 h-6 rounded-full focus:outline-none"
         :class="active ? 'bg-green-500' : 'bg-gray-300'"
     >
         <span
@@ -27,7 +25,7 @@
     </button>
 
     <span
-        class="mt-1 text-xs font-medium text-center"
+        class="mt-1 text-xs font-medium"
         :class="active ? 'text-green-600' : 'text-gray-400'"
         x-text="active ? 'Active' : 'Inactive'"
     ></span>
