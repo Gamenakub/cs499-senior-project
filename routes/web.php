@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ArticleSyncController;
+use App\Http\Controllers\JournalApiController;
 
-Route::resource('article-sync', ArticleSyncController::class) -> names('article-sync');
+Route::resource('journal-api', JournalApiController::class)
+    ->names('journal-api');
