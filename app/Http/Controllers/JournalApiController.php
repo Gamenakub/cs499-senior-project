@@ -24,7 +24,7 @@ class JournalApiController extends Controller
      */
     public function create()
     {
-        return view('journal-api.create');
+        return view('journal-api.form');
     }
 
     /**
@@ -54,7 +54,7 @@ class JournalApiController extends Controller
      */
     public function edit(JournalApi $journalApi)
     {
-        return view('journal-api.edit',['journalApi' => $journalApi]);
+        return view('journal-api.form',['journalApi' => $journalApi]);
     }
 
     /**
