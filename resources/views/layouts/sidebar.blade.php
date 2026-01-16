@@ -5,6 +5,7 @@
     <title>@yield('title', 'ComSci Research AI')</title>
 
     @vite('resources/css/app.css')
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 <body class="bg-gray-100">
 <div class="flex min-h-screen">
@@ -16,8 +17,16 @@
             </div>
 
             <nav class="px-4 space-y-1">
-                <a href="{{ route('article-sync')  }}" class="flex items-center gap-3 px-3 py-2 rounded bg-blue-50 text-blue-600">
+                <a href="{{ route('article-sync') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded
+       {{ request()->routeIs('article-sync') ? 'bg-blue-50 text-blue-600' : 'hover:bg-gray-100' }}">
                     Article Sync
+                </a>
+
+                <a href="{{ route('llm-apis.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded
+       {{ request()->routeIs('llm-apis.*') ? 'bg-blue-50 text-blue-600' : 'hover:bg-gray-100' }}">
+                    LLM API Management
                 </a>
             </nav>
         </div>

@@ -12,39 +12,55 @@ class LlmApiController extends Controller
     public function index()
     {
         $apis = LlmApi::all();
-        return $apis; // ชั่วคราว ส่ง raw data
+        return view('llm-apis.index', compact('apis'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string',
-            'model' => 'required|string',
-            'api_key' => 'required|string',
-            'prompt' => 'required|string',
-            'status' => ['required', new Enum(LlmApiStatus::class)],
+            'name'        => 'required|string|max:255',
+            'model'       => 'required|string|max:255',
+            'version'     => 'nullable|string|max:100',
+            'api_key'     => 'required|string',
+            'description' => 'nullable|string|max:500',
+            'prompt'      => 'required|string',
         ]);
 
-        return LlmApi::create($validated);
-    }
+        LlmApi::create([
+            ...$validated,
+            'status' => LlmApiStatus::ACTIVE,
+        ]);
 
+        return redirect()
+            ->route('llm-apis.index')
+            ->with('success', 'API added successfully');
+    }
 
     public function update(Request $request, LlmApi $llmApi)
     {
         $validated = $request->validate([
-            'status' => ['sometimes', new Enum(LlmApiStatus::class)],
+            'name'        => 'required|string|max:255',
+            'model'       => 'required|string|max:255',
+            'version'     => 'nullable|string|max:100',
+            'api_key'     => 'required|string',
+            'description' => 'nullable|string|max:500',
+            'prompt'      => 'required|string',
         ]);
 
         $llmApi->update($validated);
 
-        return $llmApi;
+        return redirect()
+            ->route('llm-apis.index')
+            ->with('success', 'API updated successfully');
     }
-
 
     public function destroy(LlmApi $llmApi)
     {
         $llmApi->delete();
-        return response()->noContent();
+
+        return redirect()
+            ->route('llm-apis.index')
+            ->with('success', 'API deleted successfully');
     }
 
     public function toggle(LlmApi $llmApi)
