@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\JournalApiStatus;
+use App\Http\Requests\JournalApiRequest;
 use App\Models\JournalApi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -17,8 +19,8 @@ class JournalApiController extends Controller
     public function index()
     {
         $journalApis = JournalApi::query()->get();
-        return view('journal-api.index', [
-            'journalApis' => $journalApis
+        return view('journal-apis.index', [
+            'apis' => $journalApis
         ]);
     }
 
@@ -27,29 +29,28 @@ class JournalApiController extends Controller
      */
     public function create()
     {
-        return view('journal-api.form');
+        return view('journal-apis.create');
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(JournalApiRequest $request)
     {
-        $journalAPI = new JournalApi([
-            'api_name' => $request->get('api_name'),
-            'api_endpoint' => $request->get('api_endpoint'),
-            'query_parameter' => $request->get('query_parameter'),
-            'description' => $request->get('description')]);
-        $journalAPI->save();
-        return redirect()->route('journal-api.index');
+        $journalApi = new JournalApi();
+        $data = $request->validated();
+        $journalApi->fill($data)->save();
+
+        return redirect()->route('journal-apis.index');
     }
+
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(JournalApi $journalApi)
     {
-        //
+        return view('journal-apis.show', ['journalApi' => $journalApi]);
     }
 
     /**
@@ -57,22 +58,30 @@ class JournalApiController extends Controller
      */
     public function edit(JournalApi $journalApi)
     {
-        return view('journal-api.form',['journalApi' => $journalApi]);
+        return view('journal-apis.edit',['journalApi' => $journalApi]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, JournalApi $journalApi)
+    public function update(JournalApiRequest $request, JournalApi $journalApi)
     {
-        $journalApi->api_name = $request->get('api_name');
-        $journalApi->api_endpoint = $request->get('api_endpoint');
-        $journalApi->query_parameter = $request->get('query_parameter');
-        $journalApi->description = $request->get('description');
-
+        $data = $request->validated();
+        $journalApi->fill($data)->save();
         $journalApi->save();
 
-        return redirect()->route('journal-api.index');
+        return redirect()->route('journal-apis.index');
+    }
+
+    public function updateStatus(Request $request, JournalApi $journalApi)
+    {
+        $journalApi->update([
+            'status' => $request->boolean('status')
+                ? JournalApiStatus::ACTIVE
+                : JournalApiStatus::INACTIVE,
+        ]);
+
+        return back();
     }
 
 
@@ -82,7 +91,7 @@ class JournalApiController extends Controller
     public function destroy(JournalApi $journalApi)
     {
         $journalApi->delete();
-        return redirect()->route('journal-api.index');
+        return redirect()->route('journal-apis.index');
     }
 
     public function sync(JournalApi $journalApi)

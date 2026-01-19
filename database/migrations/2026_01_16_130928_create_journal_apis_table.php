@@ -13,10 +13,11 @@ return new class extends Migration
     {
         Schema::create('journal_apis', function (Blueprint $table) {
             $table->id();
-            $table->string('api_name');
-            $table->string('api_endpoint');
+            $table->string('name');
+            $table->string('endpoint');
             $table->string('query_parameter');
             $table->text('description')->nullable();
+            $table->string('status')->default('Active')->comment('Active or Inactive');
             $table->timestamps();
         });
     }

@@ -3,10 +3,12 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\JournalApiController;
 
-Route::resource('journal-api', JournalApiController::class)
-    ->names('journal-api');
-
+Route::resource('journal-apis', JournalApiController::class);
 Route::post(
-    'journal-api/{journalApi}/sync',
+    'journal-apis/{journalApi}/sync',
     [JournalApiController::class, 'sync']
-)->name('journal-api.sync');
+)->name('journal-apis.sync');
+Route::patch(
+    'journal-apis/{journalApi}/updateStatus',
+    [JournalApiController::class, 'updateStatus']
+)->name('journal-apis.updateStatus');
