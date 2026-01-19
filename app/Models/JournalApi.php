@@ -12,7 +12,8 @@ class JournalApi extends Model
         'endpoint',
         'query_parameter',
         'description',
-        'status'
+        'status',
+        'sync_status',
     ];
 
     protected function casts(): array

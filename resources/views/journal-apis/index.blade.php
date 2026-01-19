@@ -45,9 +45,40 @@
                     <td class="px-6 py-4 text-sm text-gray-600 max-w-md">
                         {{ $api->description ?: '-' }}
                     </td>
-
                     <td class="px-6 py-4">
-                        <div class="flex justify-end">
+                        <div class="flex justify-end gap-6">
+                            @if ($api->sync_status === 'running')
+                                <button
+                                    type="button"
+                                    disabled
+                                    class="px-3 py-2 border rounded flex items-center gap-2 bg-gray-100 text-gray-500 cursor-not-allowed"
+                                >
+                                    <span class="animate-spin">⏳</span>
+                                    <span>Syncing...</span>
+                                </button>
+                            @elseif($api->sync_status === 'done')
+                                <form method="POST" action="{{ $api->update(['sync_status' => 'idle']) }}">
+                                    @csrf
+                                    <button
+                                        type="submit"
+                                        class="px-3 py-2 border rounded flex items-center gap-2"
+                                    >
+                                        <span>Done</span>
+                                    </button>
+                                </form>
+                            @else
+                                <form method="POST" action="{{ route('journal-apis.sync', $api) }}">
+                                    @csrf
+                                    <button
+                                        type="submit"
+                                        class="px-3 py-2 border rounded flex items-center gap-2"
+                                    >
+                                        <span>Sync</span>
+                                    </button>
+                                </form>
+                            @endif
+
+
                             <form method="POST"
                                   action="{{ route('journal-apis.updateStatus', $api) }}">
                                 @csrf

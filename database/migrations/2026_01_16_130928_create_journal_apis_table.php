@@ -17,7 +17,8 @@ return new class extends Migration
             $table->string('endpoint');
             $table->string('query_parameter');
             $table->text('description')->nullable();
-            $table->string('status')->default('Active')->comment('Active or Inactive');
+            $table->string('status')->default('active')->comment('active or inactive');
+            $table->string('sync_status')->default('idle');
             $table->timestamps();
         });
     }
