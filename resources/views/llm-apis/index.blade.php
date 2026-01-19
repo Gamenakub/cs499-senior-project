@@ -3,40 +3,79 @@
 @section('title', 'LLM API Management')
 
 @section('content')
-    <div
-        x-data="{
-        open: false,
-        edit: false,
-        api: {}
-    }"
-        class="space-y-6"
-    >
 
-        @if (session('success'))
-            <div class="bg-green-100 text-green-700 px-4 py-3 rounded">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        <div class="flex justify-between items-center">
-            <div>
-                <h1 class="text-2xl font-bold">LLM API Management</h1>
-                <p class="text-gray-500">LLM for Article Searching</p>
-
-            </div>
-
-            <button
-                @click="open = true; edit = false; api = {}"
-                class="px-5 py-2 rounded-full bg-white border shadow-sm font-medium">
-                + Add API
-            </button>
+    <header class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-2xl font-bold">LLM API Management</h2>
+            <p class="text-sm text-gray-500">Enable or disable APIs used by the system</p>
         </div>
 
-        <div class="space-y-4">
+        <a href="{{ route('llm-apis.create') }}"
+           class="bg-blue-600 text-white px-4 py-2 rounded font-semibold">
+            +  Add New LLM API
+        </a>
+    </header>
+
+    <div class="bg-white border rounded-lg overflow-hidden">
+        <table class="w-full text-left border-collapse">
+            <thead>
+            <tr class="bg-gray-50 border-b">
+                <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase">
+                    API Name & Model
+                </th>
+                <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase">
+                    Description
+                </th>
+                <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase text-right">
+                    Active
+                </th>
+            </tr>
+            </thead>
+
+            <tbody class="divide-y">
             @foreach ($apis as $api)
-                @include('llm-apis._card', ['api' => $api])
-            @endforeach
-        </div>
+                <tr class="hover:bg-gray-50">
+                    {{-- API name & model --}}
+                    <td class="px-6 py-4">
+                        <a href="{{ route('llm-apis.show', $api) }}"
+                           class="font-semibold text-sm text-gray-900 hover:underline">
+                            {{ $api->name }}
+                        </a>
+                        <div class="text-xs text-gray-500">
+                            {{ $api->model }}
+                        </div>
+                    </td>
 
+                    {{-- description --}}
+                    <td class="px-6 py-4 text-sm text-gray-600 max-w-md">
+                        {{ $api->description ?: '-' }}
+                    </td>
+
+                    {{-- checkbox --}}
+                    <td class="px-6 py-4">
+                        <div class="flex justify-end">
+                            <form method="POST"
+                                  action="{{ route('llm-apis.status', $api) }}">
+                                @csrf
+                                @method('PATCH')
+
+                                <input type="hidden" name="active" value="0">
+
+                                <input
+                                    type="checkbox"
+                                    name="active"
+                                    value="1"
+                                    {{ $api->status === \App\Enums\LlmApiStatus::ACTIVE ? 'checked' : '' }}
+                                    onchange="this.form.submit()"
+                                    class="w-6 h-6 accent-blue-600 cursor-pointer"
+                                >
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
     </div>
+
 @endsection

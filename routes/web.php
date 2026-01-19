@@ -10,8 +10,9 @@ Route::get('/', function () {
 Route::resource('llm-apis', LlmApiController::class);
 
 Route::patch(
-    'llm-apis/{llmApi}/toggle',
-    [LlmApiController::class, 'toggle']
-)->name('llm-apis.toggle');
+    'llm-apis/{llmApi}/status',
+    [LlmApiController::class, 'updateStatus']
+)->name('llm-apis.status');
+
 
 

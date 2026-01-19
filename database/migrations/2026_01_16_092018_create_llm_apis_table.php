@@ -15,11 +15,11 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('model');
-            $table->string('version')->nullable();
+            $table->string('version');
             $table->text('api_key');
             $table->text('description')->nullable();
             $table->longText('prompt');
-            $table->string('status')->default('inactive');
+            $table->string('status');
             $table->timestamps();
         });
 
