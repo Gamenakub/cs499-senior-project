@@ -30,4 +30,9 @@ class Volume extends Model
     {
         return $this->hasMany(Article::class);
     }
+
+    public function getLabelAttribute(): string
+    {
+        return "Vol. {$this->volume} No. {$this->issue}";
+    }
 }

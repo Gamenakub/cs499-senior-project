@@ -28,6 +28,15 @@
             </div>
 
             <nav class="px-4 space-y-1">
+
+                <a href="{{ route('journals.index') }}"
+                    class="block px-3 py-2 rounded
+                    {{ request()->routeIs('journals.*') || request()->routeIs('articles.*')
+                        ? 'bg-blue-50 text-blue-600 font-semibold'
+                        : 'hover:bg-gray-100' }}">
+                    Journal Library
+                </a>
+
                 <a href="{{ route('journal-apis.index') }}"
                    class="block px-3 py-2 rounded
                    {{ request()->routeIs('journal-apis.*')

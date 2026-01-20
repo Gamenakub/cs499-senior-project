@@ -272,3 +272,13 @@ dist
 .ionide
 
 # End of https://www.toptal.com/developers/gitignore/api/laravel,jetbrains+all,visualstudiocode,node
+
+### Python ###
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv
+venv/
+ENV/
+env/
