@@ -13,15 +13,15 @@ class LlmApiPolicy
      */
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->isAdmin();
     }
 
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, LlmApi $llmApi): bool
+    public function view(User $user): bool
     {
-        return false;
+        return $user->isAdmin();
     }
 
     /**
@@ -29,29 +29,29 @@ class LlmApiPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return $user->isAdmin();
     }
 
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, LlmApi $llmApi): bool
+    public function update(User $user): bool
     {
-        return false;
+        return $user->isAdmin();
     }
 
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, LlmApi $llmApi): bool
+    public function delete(User $user): bool
     {
-        return false;
+        return $user->isAdmin();
     }
 
     /**
      * Determine whether the user can restore the model.
      */
-    public function restore(User $user, LlmApi $llmApi): bool
+    public function restore(User $user): bool
     {
         return false;
     }
@@ -59,7 +59,7 @@ class LlmApiPolicy
     /**
      * Determine whether the user can permanently delete the model.
      */
-    public function forceDelete(User $user, LlmApi $llmApi): bool
+    public function forceDelete(User $user): bool
     {
         return false;
     }

@@ -107,7 +107,7 @@ class JournalApiController extends Controller
 
     public function sync(JournalApi $journalApi)
     {
-        Gate::authorize('sync', JournalApi::class);
+        Gate::authorize('sync', $journalApi);
         $baseUrl = $journalApi->endpoint;
         $setName = $journalApi->query_parameter;
 

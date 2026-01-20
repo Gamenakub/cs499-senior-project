@@ -64,11 +64,11 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->role === 'ADMIN';
+        return $this->role === UserRole::ADMIN;
     }
 
     public function isUser(): bool
     {
-        return $this->role === 'USER';
+        return $this->role === UserRole::USER;
     }
 }

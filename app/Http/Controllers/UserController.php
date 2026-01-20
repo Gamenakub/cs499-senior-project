@@ -47,7 +47,7 @@ class UserController extends Controller
      */
     public function show(User $user)
     {
-        Gate::authorize('view', User::class);
+        Gate::authorize('view', $user);
         return view('users.show', compact('user'));
     }
 
@@ -56,7 +56,7 @@ class UserController extends Controller
      */
     public function edit(User $user)
     {
-        Gate::authorize('update', User::class);
+        Gate::authorize('update', $user);
         return view('users.edit', compact('user'));
     }
 
@@ -65,7 +65,7 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user)
     {
-        Gate::authorize('update', User::class);
+        Gate::authorize('update', $user);
         $validated = $request->validate([
             'status' => ['required', 'in:active,banned'],
         ]);
@@ -100,7 +100,7 @@ class UserController extends Controller
      */
     public function destroy(User $user)
     {
-        Gate::authorize('delete', User::class);
+        Gate::authorize('delete', $user);
         if ($user->id === auth()->id()) {
             return redirect()
                 ->route('users.show', $user)
