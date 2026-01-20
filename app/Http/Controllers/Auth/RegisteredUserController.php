@@ -46,10 +46,6 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        if ($user->role === UserRole::ADMIN) {
-            return redirect()->route('journal-apis.index');
-        }
-
-        return redirect()->route('dashboard');
+        return redirect(auth()->user()->getRedirectRoute());
     }
 }

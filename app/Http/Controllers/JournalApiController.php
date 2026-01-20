@@ -47,7 +47,9 @@ class JournalApiController extends Controller
         $data = $request->validated();
         $journalApi->fill($data)->save();
 
-        return redirect()->route('journal-apis.index');
+        return redirect()
+            ->route('journal-apis.index')
+            ->with('success', 'Journal API created successfully.');
     }
 
 
@@ -77,9 +79,10 @@ class JournalApiController extends Controller
         Gate::authorize('update', JournalApi::class);
         $data = $request->validated();
         $journalApi->fill($data)->save();
-        $journalApi->save();
 
-        return redirect()->route('journal-apis.index');
+        return redirect()
+            ->route('journal-apis.show', $journalApi)
+            ->with('success', 'Journal API updated successfully.');
     }
 
     public function updateStatus(Request $request, JournalApi $journalApi)
@@ -102,7 +105,9 @@ class JournalApiController extends Controller
     {
         Gate::authorize('delete', JournalApi::class);
         $journalApi->delete();
-        return redirect()->route('journal-apis.index');
+        return redirect()
+            ->route('journal-apis.index')
+            ->with('success', 'Journal API deleted successfully.');
     }
 
     public function sync(JournalApi $journalApi)

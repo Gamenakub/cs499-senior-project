@@ -43,5 +43,16 @@
                 {{ __('Log in') }}
             </x-primary-button>
         </div>
+        <div class="flex items-center justify-center mt-6">
+            <div class="text-sm text-gray-600">
+                {{ __("Don't have an account?") }}
+                <a
+                    href="{{ route('register') }}"
+                    class="text-indigo-600 hover:text-indigo-800 font-medium underline"
+                >
+                    {{ __('Register') }}
+                </a>
+            </div>
+        </div>
     </form>
 </x-guest-layout>

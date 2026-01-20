@@ -31,11 +31,7 @@ class AuthenticatedSessionController extends Controller
 
         $user = Auth::user();
 
-        if ($user->role === UserRole::ADMIN) {
-            return redirect()->route('journal-apis.index');
-        }
-
-        return redirect()->route('dashboard');
+        return redirect()->intended(auth()->user()->getRedirectRoute());
     }
 
     /**

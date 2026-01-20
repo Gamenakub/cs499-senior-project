@@ -71,4 +71,13 @@ class User extends Authenticatable
     {
         return $this->role === UserRole::USER;
     }
+
+    public function getRedirectRoute(): string
+    {
+        if ($this->isAdmin()) {
+            return route('journal-apis.index');
+        }
+
+        return route('dashboard');
+    }
 }
