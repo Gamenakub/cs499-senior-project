@@ -61,4 +61,14 @@ class User extends Authenticatable
             fn ($value) => $value ?? asset('images/default-avatar.jpg')
         );
     }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'ADMIN';
+    }
+
+    public function isUser(): bool
+    {
+        return $this->role === 'USER';
+    }
 }

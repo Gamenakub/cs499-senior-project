@@ -11,7 +11,7 @@
         </p>
     </header>
 
-    <div class="space-y-6 max-w-3xl">
+    <div class="space-y-6 w-full">
 
         <div class="p-6 bg-white border rounded-lg">
             @include('profile.partials.update-profile-information-form')

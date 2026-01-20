@@ -8,7 +8,10 @@
 </head>
 <body class="bg-gray-100 overflow-hidden">
 <div class="flex h-screen">
-
+    <div
+        id="sidebarOverlay"
+        class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden md:hidden">
+    </div>
     <aside
         id="sidebar"
         class="fixed top-0 left-0 z-40 w-64 h-screen
@@ -16,7 +19,6 @@
            flex flex-col
            transform -translate-x-full transition-transform duration-300
            md:static md:translate-x-0">
-
         <div>
             <div class="flex items-center justify-between p-4 md:hidden">
                 <div class="font-bold text-blue-600">ComSci Research AI</div>
@@ -94,7 +96,14 @@
     </aside>
 
     <div class="flex-1 flex flex-col overflow-hidden">
-
+        <div class="md:hidden flex items-center p-4 bg-white border-b">
+            <button id="openSidebar" class="text-2xl mr-3">
+                ☰
+            </button>
+            <div class="font-bold text-blue-600 text-2xl">
+                ComSci Research AI
+            </div>
+        </div>
         <main class="flex-1 overflow-y-auto p-6">
 
             @if (session('success'))

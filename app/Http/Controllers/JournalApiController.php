@@ -10,6 +10,7 @@ use App\Models\Journal;
 use App\Models\JournalApi;
 use App\Models\Volume;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 
 class JournalApiController extends Controller
@@ -20,6 +21,7 @@ class JournalApiController extends Controller
      */
     public function index()
     {
+        Gate::authorize('viewAny', JournalApi::class);
         $journalApis = JournalApi::query()->get();
         return view('journal-apis.index', [
             'apis' => $journalApis
@@ -31,6 +33,7 @@ class JournalApiController extends Controller
      */
     public function create()
     {
+        Gate::authorize('create', JournalApi::class);
         return view('journal-apis.create');
     }
 
@@ -39,6 +42,7 @@ class JournalApiController extends Controller
      */
     public function store(JournalApiRequest $request)
     {
+        Gate::authorize('create', JournalApi::class);
         $journalApi = new JournalApi();
         $data = $request->validated();
         $journalApi->fill($data)->save();
@@ -52,6 +56,7 @@ class JournalApiController extends Controller
      */
     public function show(JournalApi $journalApi)
     {
+        Gate::authorize('view', JournalApi::class);
         return view('journal-apis.show', ['journalApi' => $journalApi]);
     }
 
@@ -60,6 +65,7 @@ class JournalApiController extends Controller
      */
     public function edit(JournalApi $journalApi)
     {
+        Gate::authorize('update', JournalApi::class);
         return view('journal-apis.edit',['journalApi' => $journalApi]);
     }
 
@@ -68,6 +74,7 @@ class JournalApiController extends Controller
      */
     public function update(JournalApiRequest $request, JournalApi $journalApi)
     {
+        Gate::authorize('update', JournalApi::class);
         $data = $request->validated();
         $journalApi->fill($data)->save();
         $journalApi->save();
@@ -77,6 +84,7 @@ class JournalApiController extends Controller
 
     public function updateStatus(Request $request, JournalApi $journalApi)
     {
+        Gate::authorize('update', JournalApi::class);
         $journalApi->update([
             'status' => $request->boolean('status')
                 ? JournalApiStatus::ACTIVE
@@ -92,12 +100,14 @@ class JournalApiController extends Controller
      */
     public function destroy(JournalApi $journalApi)
     {
+        Gate::authorize('delete', JournalApi::class);
         $journalApi->delete();
         return redirect()->route('journal-apis.index');
     }
 
     public function sync(JournalApi $journalApi)
     {
+        Gate::authorize('sync', JournalApi::class);
         $baseUrl = $journalApi->endpoint;
         $setName = $journalApi->query_parameter;
 
