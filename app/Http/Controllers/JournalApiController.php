@@ -196,7 +196,7 @@ class JournalApiController extends Controller
 
             } while ($resumptionToken);
             $response = Http::timeout(0)->post(
-                config('services.ai.url') . 'analyze',
+                config('services.ai.url') . '/analyze',
                 $records
             );
 

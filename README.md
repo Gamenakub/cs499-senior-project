@@ -1,59 +1,160 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ระบบสืบค้นงานวิจัยด้านคอมพิวเตอร์ในวารสารไทยด้วย LLM
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+โปรเจกต์นี้เป็นระบบต้นแบบสำหรับการสืบค้นงานวิจัยด้านคอมพิวเตอร์ที่เผยแพร่ในวารสารไทย  
+โดยมุ่งเน้นการพัฒนาและทดลองใช้งานในสภาพแวดล้อมสำหรับการเรียนและการพัฒนา (Development Environment)
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## ผู้จัดทำ
+- นายภวัฐ ไชยเจริญ 6610402183 KeamKRUB (หมู่ 1, 11)
+- นายอิสรพงษ์ เถื่อนสกุล 6610402272 Gamenakub (หมู่ 1, 11)
+กลุ่ม almost-done
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## ที่มาของระบบ
 
-## Learning Laravel
+ปัจจุบัน บทความวิชาการด้านคอมพิวเตอร์มีการเผยแพร่อยู่ในวารสารของไทยจำนวนมาก ทั้งวารสารเฉพาะทางและวารสารแบบสหสาขา อย่างไรก็ตาม ฐานข้อมูลวารสารในประเทศไทยส่วนใหญ่ยังคงใช้การสืบค้นในลักษณะเชิงคำศัพท์ (Lexical Search) ซึ่งผู้ใช้จำเป็นต้องระบุคำค้นให้ตรงกับถ้อยคำที่ปรากฏในบทความโดยตรง ส่งผลให้การค้นหามักพลาดบทความที่มีเนื้อหาเกี่ยวข้องแต่ใช้คำหรือสำนวนที่แตกต่างกัน
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+จากปัญหาดังกล่าว จึงเกิดแนวคิดในการพัฒนาระบบสืบค้นที่สามารถช่วยเพิ่มประสิทธิภาพในการค้นหาและคัดกรองบทความวิชาการ ลดเวลาและภาระในการค้นคว้า และส่งเสริมการเข้าถึงผลงานวิจัยในวารสารไทยให้สามารถนำไปใช้ประโยชน์ได้อย่างกว้างขวางมากยิ่งขึ้น
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## ข้อกำหนดเบื้องต้น (Requirements)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+ก่อนเริ่มติดตั้งโปรเจกต์ จำเป็นต้องมีซอฟต์แวร์ดังต่อไปนี้
 
-### Premium Partners
+- Docker
+- Docker Compose
+- Git
+- ระบบปฏิบัติการที่รองรับ Docker (Windows / macOS / Linux)
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+> โปรเจกต์นี้ใช้ **Laravel Sail** ซึ่งเป็นสภาพแวดล้อม Docker ที่ Laravel จัดเตรียมไว้สำหรับการพัฒนา
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## วิธีการติดตั้งระบบ
 
-## Code of Conduct
+ขั้นตอนต่อไปนี้เป็นวิธีการติดตั้งโปรเจกต์ตั้งแต่ต้นจนสามารถใช้งานระบบได้
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+### 1. ตั้งค่า Sail Alias
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+เพื่อความสะดวกในการใช้งานคำสั่ง 'sail' สามารถตั้งค่า alias ได้ดังนี้
 
-## License
+```bash
+alias sail='sh $([ -f sail ] && echo sail || echo vendor/bin/sail)'
+```
+คำสั่งนี้ช่วยให้สามารถเรียกใช้ `sail` ได้โดยตรง
+โดยไม่จำเป็นต้องพิมพ์ path เต็มทุกครั้ง
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 2. ตั้งค่าไฟล์ Environment
+
+คัดลอกไฟล์ `.env.example` เป็น `.env`
+```bash
+cp .env.example .env
+```
+
+จากนั้นแก้ไขไฟล์ .env โดยกำหนดค่าเพื่อใช้ในขั้น Development ดังนี้
+
+#### Application
+
+สังเกตว่า `APP_KEY` จะยังไม่มีค่า (จะกำหนดในภายหลัง)
+```env
+PHP_CLI_SERVER_WORKERS=4
+```
+
+#### Logging
+
+```env
+LOG_CHANNEL=daily
+LOG_STACK=daily
+```
+
+#### Database (MySQL)
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=lab_laravel
+DB_USERNAME=sail
+DB_PASSWORD=password
+```
+
+#### Mail (Mailpit)
+
+```env
+MAIL_MAILER=smtp
+MAIL_SCHEME=null
+MAIL_HOST=mailpit
+MAIL_PORT=1025
+MAIL_USERNAME=null
+MAIL_PASSWORD=null
+MAIL_FROM_ADDRESS="hello@example.com"
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+#### Redis
+
+```env
+REDIS_CLIENT=phpredis
+REDIS_HOST=redis
+REDIS_PASSWORD=null
+REDIS_PORT=6379
+REDIS_PREFIX=""
+```
+
+### 3. ติดตั้ง Dependencies ของโปรเจกต์
+
+เนื่องจากโฟลเดอร์ `vendor/` ถูกกำหนดให้ ignore ในระบบควบคุมเวอร์ชัน
+จึงจำเป็นต้องติดตั้ง dependencies ก่อนเริ่มใช้งาน
+
+```bash
+docker run --rm \
+    -u "$(id -u):$(id -g)" \
+    -v "$(pwd):/app" \
+    -w /app \
+    composer:latest \
+    install --ignore-platform-reqs
+```
+
+### 4. รัน Laravel Sail
+
+เริ่มต้นการทำงานของ container ทั้งหมดในโหมด background
+
+```bash
+sail up -d
+```
+
+### 5. กำหนดค่า Application Key
+
+สร้างค่า `APP_KEY` สำหรับโปรเจกต์
+
+```bash
+sail artisan key:generate
+```
+
+### 6. สร้างโครงสร้างฐานข้อมูลเริ่มต้น
+
+ทำการ migrate และ seed ฐานข้อมูลครั้งแรก
+
+```bash
+sail artisan migrate --seed
+```
+
+## การเข้าใช้งานระบบ
+หลังจากติดตั้งเสร็จเรียบร้อย สามารถเข้าใช้งานระบบผ่านเว็บเบราว์เซอร์ได้ที่
+> http://localhost
+
+## การหยุดการทำงานของระบบ
+
+หากต้องการหยุด container สามารถใช้คำสั่ง
+
+> sail down
+
+## หมายเหตุ
+- โปรเจกต์นี้เหมาะสำหรับการเรียน การทดลอง และการพัฒนาเท่านั้น
+
+- ไม่แนะนำให้นำค่าการตั้งค่าในไฟล์ .env นี้ไปใช้ในระบบจริง (Production)
