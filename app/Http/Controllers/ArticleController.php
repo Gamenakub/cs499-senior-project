@@ -33,4 +33,20 @@ class ArticleController extends Controller
 
         return back();
     }
+
+    public function saveImported(JournalApi $journalApi)
+    {
+        Article::query()
+            ->where('journal_api_id', $journalApi->id)
+            ->where('sync_status', 'pending')
+            ->update([
+                'sync_status' => 'saved',
+            ]);
+
+        $journalApi->update([
+            'sync_status' => 'idle',
+        ]);
+
+        return redirect()->route('journal-apis.index')->with('success', 'Articles saved successfully.');
+    }
 }

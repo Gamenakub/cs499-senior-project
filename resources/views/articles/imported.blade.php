@@ -12,32 +12,15 @@
             <p class="text-sm text-gray-500">
                 Results from Journal API: {{ $journalApi->name }}
             </p>
-            <a href="{{ route('journal-apis.index', $journalApi) }}"
+            <a href="{{ route('journal-apis.index') }}"
                class="text-sm text-blue-600 hover:underline">
-                < Back to Journal API
+                &lt; Back to Journal API
             </a>
         </div>
-
-
     </header>
-    <script>
-        document.querySelectorAll('form').forEach(form => {
-            form.addEventListener('submit', () => {
-                localStorage.setItem('scrollY', window.scrollY);
-            });
-        });
-
-        window.addEventListener('load', () => {
-            const scrollY = localStorage.getItem('scrollY');
-            if (scrollY !== null) {
-                window.scrollTo(0, parseInt(scrollY));
-                localStorage.removeItem('scrollY');
-            }
-        });
-    </script>
     <div class="bg-white border rounded-lg overflow-hidden">
 
-        <div class="max-h-[600px] overflow-y-auto">
+        <div class="max-h-[70vh] overflow-y-auto">
             <table class="w-full text-left border-collapse">
                 <thead class="sticky top-0 bg-gray-50 border-b">
                 <tr>
@@ -116,10 +99,24 @@
                 @endforelse
                 </tbody>
             </table>
+
         </div>
 
     </div>
+    <div class="flex justify-center mt-6">
+        <form method="POST"
+              action="{{ route('articles.saveAll', $journalApi) }}"
+              class="w-full max-w-md">
+            @csrf
+            @method('PATCH')
 
+            <button type="submit"
+                    class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold
+                       hover:bg-blue-700 transition">
+                Save
+            </button>
+        </form>
+    </div>
 
 
 @endsection

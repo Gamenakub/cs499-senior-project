@@ -189,15 +189,19 @@ class JournalApiController extends Controller
         $data = $response->json();
 
         foreach ($data as $record) {
+            $externalId = $record['identifier'][0] ?? null;
+
+            if (! $externalId) {
+                continue;
+            }
+
+            if (Article::where('article_url', $externalId)->exists()) {
+                continue;
+            }
+
 
             $issn = $this->extractIssn($record['source'] ?? []);
 
-            if (!$issn) {
-                Log::warning('ISSN not found', [
-                    'record' => $record,
-                ]);
-
-            }
             $source = $record['source'][0] ?? null;
 
             $journalName = $this->extractJournalName($source);

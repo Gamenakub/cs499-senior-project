@@ -29,3 +29,8 @@ Route::patch(
     '/articles/{article}/status',
     [ArticleController::class, 'updateStatus']
 )->name('articles.updateStatus');
+
+Route::patch(
+    '/journal-apis/{journalApi}/articles/save',
+    [ArticleController::class, 'saveImported']
+)->name('articles.saveAll');
