@@ -35,6 +35,14 @@
                         : 'hover:bg-gray-100' }}">
                     LLM API Management
                 </a>
+
+                <a href="{{ route('users.index') }}"
+                   class="block px-3 py-2 rounded
+                    {{ request()->routeIs('users.*')
+                        ? 'bg-blue-50 text-blue-600'
+                        : 'hover:bg-gray-100' }}">
+                    User Management
+                </a>
             </nav>
         </div>
 
