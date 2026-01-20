@@ -55,9 +55,10 @@
                             >
 
                             <div class="overflow-hidden">
-                                <div class="font-semibold text-sm text-gray-900 truncate">
+                                <a href="{{ route('users.show', $user) }}"
+                                   class="font-semibold text-sm text-gray-900 hover:underline">
                                     {{ $user->name }}
-                                </div>
+                                </a>
                                 <div class="text-xs text-gray-500 truncate">
                                     {{ $user->email }}
                                 </div>
