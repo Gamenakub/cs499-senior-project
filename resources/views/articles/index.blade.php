@@ -146,5 +146,21 @@
         </div>
 
     </div>
-
+    @if(!isset($journal) and !isset($volume))
+        <form action="{{ route('articles.saveAll', $journalApi) }}" method="POST" class="mt-6">
+            @csrf
+            @method('PATCH')
+            <div class="flex justify-center">
+                <button
+                    type="submit"
+                    class="w-[50vw] bg-blue-600 hover:bg-blue-700
+                       text-white text-lg font-semibold
+                       py-2 rounded-lg
+                       transition duration-200 ease-in-out
+                       shadow hover:shadow-md">
+                    Save
+                </button>
+            </div>
+        </form>
+    @endif
 @endsection

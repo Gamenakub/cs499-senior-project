@@ -136,7 +136,7 @@
 
             <div class="grid grid-cols-[180px_1fr] gap-y-3">
                 <div class="text-gray-500">
-                    Status <span class="text-red-500">*</span>
+                    Status
                 </div>
                 <div>
                 <span class="inline-block text-xs font-medium px-3 py-1 rounded-full

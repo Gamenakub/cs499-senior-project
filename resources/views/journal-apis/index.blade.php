@@ -26,7 +26,7 @@
                 <th class="px-6 py-3 text-xs font-bold text-gray-500">
                     Description
                 </th>
-                <th class="px-6 py-3 text-xs font-bold text-gray-500 text-right">
+                <th class="px-6 py-3 text-xs font-bold text-gray-500">
                     Action
                 </th>
             </tr>
@@ -96,20 +96,6 @@
                                     </button>
                                 </form>
                             @endif
-                            <form method="POST"
-                                  action="{{ route('journal-apis.updateStatus', $api) }}">
-                                @csrf
-                                @method('PATCH')
-                                <input type="hidden" name="status" value="0">
-
-                                <input
-                                    type="checkbox"
-                                    name="status"
-                                    value="1"
-                                    {{ $api->status === \App\Enums\JournalApi\JournalApiStatus::ACTIVE ? 'checked' : '' }}
-                                    onchange="this.form.submit()"
-                                    class="w-6 h-6 accent-blue-600 cursor-pointer">
-                            </form>
                         </div>
                     </td>
                 </tr>

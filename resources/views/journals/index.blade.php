@@ -13,6 +13,47 @@
         </div>
     </header>
 
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-5">
+            <div class="text-sm font-semibold text-blue-700">
+                Total Articles
+            </div>
+            <div class="mt-2 text-3xl sm:text-4xl font-bold text-blue-800">
+                {{ $stats->total }}
+            </div>
+            <div class="mt-1 text-xs text-blue-600">
+                Saved articles in system
+            </div>
+        </div>
+
+        <div class="bg-green-50 border border-green-200 rounded-xl p-5">
+            <div class="text-sm font-semibold text-green-700">
+                Included
+            </div>
+            <div class="mt-2 text-3xl sm:text-4xl font-bold text-green-800">
+                {{ $stats->included }}
+            </div>
+            <div class="mt-1 text-xs text-green-600">
+                Marked as relevant
+            </div>
+        </div>
+
+        <div class="bg-red-50 border border-red-200 rounded-xl p-5">
+            <div class="text-sm font-semibold text-red-700">
+                Excluded
+            </div>
+            <div class="mt-2 text-3xl sm:text-4xl font-bold text-red-800">
+                {{ $stats->excluded }}
+            </div>
+            <div class="mt-1 text-xs text-red-600">
+                Marked as irrelevant
+            </div>
+        </div>
+
+    </div>
+
+
     <div class="bg-white border rounded-lg overflow-hidden">
         <table class="w-full text-left border-collapse table-fixed">
 

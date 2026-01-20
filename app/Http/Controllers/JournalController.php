@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ArticleStatus;
+use App\Models\Article;
 use App\Models\Journal;
 use Illuminate\Http\Request;
 
@@ -12,17 +14,29 @@ class JournalController extends Controller
      */
     public function index()
     {
-        $journals = Journal::query()
-            ->withCount([
-                'volumes',
-                'articles as articles_count' => function ($query) {
-                    $query->where('sync_status', 'saved');
-                },
-            ])
+        $journals = Journal::withCount([
+            'volumes',
+            'articles as articles_count' => fn ($q) =>
+            $q->where('sync_status', 'saved'),
+        ])
             ->orderBy('name')
             ->paginate(10);
 
-        return view('journals.index', compact('journals'));
+        $stats = Article::where('sync_status', 'saved')
+            ->selectRaw('
+            COUNT(*) as total,
+            SUM(status = ?) as included,
+            SUM(status = ?) as excluded
+        ', [
+                ArticleStatus::INCLUDE->value,
+                ArticleStatus::EXCLUDE->value,
+            ])
+            ->first();
+
+        return view('journals.index', compact(
+            'journals',
+            'stats'
+        ));
     }
 
     /**
@@ -37,8 +51,8 @@ class JournalController extends Controller
                         $q->where('sync_status', 'saved');
                     }
                 ])
-                    ->orderByDesc('year')
-                    ->orderByDesc('volume');
+                    ->orderBy('volume')
+                    ->orderBy('issue');
             }
         ]);
 
