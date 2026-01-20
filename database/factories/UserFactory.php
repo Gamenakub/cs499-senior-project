@@ -20,7 +20,7 @@ class UserFactory extends Factory
             '2025-12-31'
         );
 
-        $updatedAt = fake()->dateTimeBetween(
+        $lastLogin = fake()->dateTimeBetween(
             $createdAt,
             '2025-12-31'
         );
@@ -43,14 +43,15 @@ class UserFactory extends Factory
             'remember_token' => Str::random(10),
 
             'created_at' => $createdAt,
-            'updated_at' => $updatedAt,
+            'last_login' => $lastLogin,
+            'updated_at' => $lastLogin,
         ];
     }
 
     public function admin(): static
     {
         $createdAt = Carbon::create(2025, 12, 10, 9, 0, 0);
-        $updatedAt = Carbon::create(2025, 12, 10, 12, 0, 0);
+        $lastLogin = Carbon::create(2025, 12, 10, 12, 0, 0);
 
         return $this->state(fn () => [
             'name' => 'Super Admin',
@@ -59,7 +60,8 @@ class UserFactory extends Factory
             'status' => UserStatus::ACTIVE,
             'email_verified_at' => $createdAt,
             'created_at' => $createdAt,
-            'updated_at' => $updatedAt,
+            'last_login' => $lastLogin,
+            'updated_at' => $lastLogin,
         ]);
     }
 

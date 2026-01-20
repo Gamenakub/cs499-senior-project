@@ -51,6 +51,7 @@ class User extends Authenticatable
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
             'deleted_at' => 'datetime',
+            'last_login' => 'datetime',
         ];
     }
 

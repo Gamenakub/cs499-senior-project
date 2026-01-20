@@ -67,9 +67,6 @@
 
                 <div class="grid grid-cols-[200px_1fr] gap-y-4 text-sm">
 
-                    <div class="text-gray-500">User ID</div>
-                    <div class="text-gray-800">#{{ $user->id }}</div>
-
                     <div class="text-gray-500">Name</div>
                     <div class="text-gray-800">{{ $user->name }}</div>
 
@@ -94,18 +91,10 @@
                         {{ $user->created_at->format('d M Y H:i') }}
                     </div>
 
-                    <div class="text-gray-500">Last Updated</div>
+                    <div class="text-gray-500">Last Login</div>
                     <div class="text-gray-800">
-                        {{ $user->updated_at->format('d M Y H:i') }}
+                        {{ $user->last_login->format('d M Y H:i') }}
                     </div>
-
-                    @if($user->deleted_at)
-                        <div class="text-gray-500">Deleted At</div>
-                        <div class="text-red-600">
-                            {{ $user->deleted_at->format('d M Y H:i') }}
-                        </div>
-                    @endif
-
                 </div>
             </div>
         </div>

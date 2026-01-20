@@ -35,7 +35,7 @@
                     Status
                 </th>
                 <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase">
-                    Last Seen
+                    Last Login
                 </th>
             </tr>
             </thead>
@@ -78,7 +78,7 @@
                     </td>
 
                     <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">
-                        {{ $user->updated_at->format('d M Y') }}
+                        {{ $user->last_login->format('d M Y') }}
                     </td>
 
                 </tr>

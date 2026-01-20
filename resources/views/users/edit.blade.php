@@ -92,11 +92,6 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                         <div>
-                            <label class="{{ $labelBase }}">User ID</label>
-                            <input value="#{{ $user->id }}" disabled class="{{ $inputReadonly }}">
-                        </div>
-
-                        <div>
                             <label class="{{ $labelBase }}">Name</label>
                             <input value="{{ $user->name }}" disabled class="{{ $inputReadonly }}">
                         </div>
@@ -169,9 +164,9 @@
                         </div>
 
                         <div>
-                            <label class="{{ $labelBase }}">Last Updated</label>
+                            <label class="{{ $labelBase }}">Last Login</label>
                             <input
-                                value="{{ $user->updated_at->format('d M Y H:i') }}"
+                                value="{{ $user->last_login->format('d M Y H:i') }}"
                                 disabled
                                 class="{{ $inputReadonly }}">
                         </div>
