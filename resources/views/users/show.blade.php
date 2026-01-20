@@ -4,7 +4,6 @@
 
 @section('content')
 
-    {{-- Breadcrumb --}}
     <div class="flex items-center gap-2 text-sm mb-3">
         <a href="{{ route('users.index') }}"
            class="text-blue-600 underline hover:text-blue-400">
@@ -14,7 +13,6 @@
         <span class="text-gray-500">{{ $user->name }}</span>
     </div>
 
-    {{-- Header --}}
     <div class="mb-4">
         <div class="flex items-center gap-2">
             <h1 class="text-2xl font-semibold text-gray-800">
@@ -34,12 +32,10 @@
         </p>
     </div>
 
-    {{-- Main Card --}}
     <div class="bg-white border border-gray-300 rounded-lg overflow-hidden">
 
         <div class="grid grid-cols-1 md:grid-cols-4">
 
-            {{-- LEFT : Avatar --}}
             <div class="flex flex-col items-center justify-center p-6 border-b md:border-b-0 md:border-r border-gray-200">
 
                 <div class="w-32 h-32 mb-4">
@@ -67,7 +63,6 @@
                 </div>
             </div>
 
-            {{-- RIGHT : Detail Info --}}
             <div class="md:col-span-3 p-6">
 
                 <div class="grid grid-cols-[200px_1fr] gap-y-4 text-sm">
@@ -115,7 +110,6 @@
             </div>
         </div>
 
-        {{-- Actions --}}
         <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-2">
 
             <form method="POST"

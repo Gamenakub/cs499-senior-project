@@ -16,12 +16,11 @@
     <div class="bg-white border rounded-lg overflow-hidden">
         <table class="w-full text-left border-collapse table-fixed">
 
-            {{-- 🔒 lock column width --}}
             <colgroup>
-                <col class="w-2/5">  {{-- User (40%) --}}
-                <col class="w-1/6">  {{-- Role (16%) --}}
-                <col class="w-1/6">  {{-- Status (16%) --}}
-                <col class="w-1/6">  {{-- Last Seen (16%) --}}
+                <col class="w-2/5">
+                <col class="w-1/6">
+                <col class="w-1/6">
+                <col class="w-1/6">
             </colgroup>
 
             <thead>
@@ -45,7 +44,6 @@
             @forelse ($users as $user)
                 <tr class="hover:bg-gray-50">
 
-                    {{-- user info --}}
                     <td class="px-6 py-4">
                         <div class="flex items-center gap-3 overflow-hidden">
                             <img
@@ -66,12 +64,10 @@
                         </div>
                     </td>
 
-                    {{-- role --}}
                     <td class="px-6 py-4 text-sm text-gray-700 truncate">
                         {{ $user->role->label() }}
                     </td>
 
-                    {{-- status --}}
                     <td class="px-6 py-4">
                     <span class="inline-block px-2 py-1 text-xs font-semibold rounded
                         {{ $user->status === \App\Enums\UserStatus::ACTIVE
@@ -81,7 +77,6 @@
                     </span>
                     </td>
 
-                    {{-- updated_at --}}
                     <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">
                         {{ $user->updated_at->format('d M Y') }}
                     </td>
@@ -98,7 +93,6 @@
         </table>
     </div>
 
-    {{-- pagination --}}
     @if ($users->hasPages())
         @php
             $current = $users->currentPage();
@@ -113,7 +107,6 @@
 
         <div class="flex items-center justify-between mt-6 text-sm text-gray-600">
 
-            {{-- info --}}
             <div>
                 Showing
                 <span class="font-semibold">{{ $users->firstItem() }}</span>
@@ -124,10 +117,8 @@
                 users
             </div>
 
-            {{-- page links --}}
             <div class="flex items-center space-x-1">
 
-                {{-- Prev --}}
                 @if ($users->onFirstPage())
                     <span class="px-3 py-1 text-gray-400 border rounded cursor-not-allowed">
                     Prev
@@ -139,7 +130,6 @@
                     </a>
                 @endif
 
-                {{-- Page numbers (fixed 5) --}}
                 @for ($page = $start; $page <= $end; $page++)
                     @if ($page === $current)
                         <span class="px-3 py-1 bg-blue-600 text-white border rounded">
@@ -153,7 +143,6 @@
                     @endif
                 @endfor
 
-                {{-- Next --}}
                 @if ($users->hasMorePages())
                     <a href="{{ $users->nextPageUrl() }}"
                        class="px-3 py-1 border rounded hover:bg-gray-100">

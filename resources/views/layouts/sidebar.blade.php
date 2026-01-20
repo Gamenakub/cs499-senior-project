@@ -12,7 +12,6 @@
 
 <div class="flex h-screen">
 
-    {{-- Sidebar --}}
     <aside class="w-64 bg-white border-r border-gray-300 flex flex-col justify-between">
         <div>
             <div class="p-6 font-bold text-xl text-blue-600">
@@ -63,21 +62,18 @@
 
         <main class="flex-1 overflow-y-auto p-6">
 
-            {{-- Success message --}}
             @if (session('success'))
                 <div class="mb-4 px-4 py-3 bg-green-100 border border-green-300 text-green-700 rounded">
                     {{ session('success') }}
                 </div>
             @endif
 
-            {{-- Error message --}}
             @if (session('error'))
                 <div class="mb-4 px-4 py-3 bg-red-100 border border-red-300 text-red-700 rounded">
                     {{ session('error') }}
                 </div>
             @endif
 
-            {{-- Validation errors --}}
             @if ($errors->any())
                 <div class="mb-4 px-4 py-3 bg-red-100 border border-red-300 text-red-700 rounded">
                     <div class="font-semibold mb-1">

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -52,7 +53,7 @@ class UserController extends Controller
      */
     public function edit(User $user)
     {
-        //
+        return view('users.edit', compact('user'));
     }
 
     /**
@@ -60,7 +61,33 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user)
     {
-        //
+        $validated = $request->validate([
+            'status' => ['required', 'in:active,banned'],
+        ]);
+
+        if ($user->id === auth()->id()
+            && $validated['status'] === UserStatus::BANNED->value) {
+
+            return redirect()
+                ->route('users.show', $user)
+                ->with('error', 'You cannot ban your own account.');
+        }
+
+        if ($user->role === UserRole::ADMIN
+            && $validated['status'] === UserStatus::BANNED->value) {
+
+            return redirect()
+                ->route('users.show', $user)
+                ->with('error', 'Administrator account cannot be banned.');
+        }
+
+        $user->update([
+            'status' => $validated['status'],
+        ]);
+
+        return redirect()
+            ->route('users.show', $user)
+            ->with('success', 'User status updated successfully.');
     }
 
     /**

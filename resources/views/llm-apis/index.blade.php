@@ -35,7 +35,6 @@
             <tbody class="divide-y">
             @foreach ($apis as $api)
                 <tr class="hover:bg-gray-50">
-                    {{-- API name & model --}}
                     <td class="px-6 py-4">
                         <a href="{{ route('llm-apis.show', $api) }}"
                            class="font-semibold text-sm text-gray-900 hover:underline">
@@ -46,12 +45,10 @@
                         </div>
                     </td>
 
-                    {{-- description --}}
                     <td class="px-6 py-4 text-sm text-gray-600 max-w-md">
                         {{ $api->description ?: '-' }}
                     </td>
 
-                    {{-- checkbox --}}
                     <td class="px-6 py-4">
                         <div class="flex justify-end">
                             <form method="POST"
