@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             LlmApiSeeder::class,
             UserSeeder::class,
+            JournalApiSeeder::class
         ]);
     }
 }

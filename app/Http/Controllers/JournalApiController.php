@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ArticleStatus;
-use App\Enums\JournalApiStatus;
+use App\Enums\JournalApi\JournalApiStatus;
 use App\Http\Requests\JournalApiRequest;
 use App\Models\Article;
 use App\Models\Journal;
@@ -11,8 +11,6 @@ use App\Models\JournalApi;
 use App\Models\Volume;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
-use SimpleXMLElement;
 
 class JournalApiController extends Controller
 {
@@ -260,7 +258,7 @@ class JournalApiController extends Controller
             'sync_status' => 'done',
         ]);
 
-        return back();
+        return back()->with('success', 'Articles sync successfully.');
     }
 
     private function extractJournalName(?string $source): ?string

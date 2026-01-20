@@ -15,7 +15,7 @@ def classify_articles(
 
     batches = [
         articles[i:i + CHUNK_SIZE]
-        for i in range(0, 6, CHUNK_SIZE)
+        for i in range(0, len(articles), CHUNK_SIZE)
     ]
 
     for batch in batches:

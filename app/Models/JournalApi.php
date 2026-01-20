@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
-use App\Enums\JournalApiStatus;
+use App\Enums\JournalApi\JournalApiStatus;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class JournalApi extends Model
 {
+    use HasFactory;
     protected $fillable = [
         'name',
         'endpoint',
@@ -22,4 +24,5 @@ class JournalApi extends Model
             'status' => JournalApiStatus::class
         ];
     }
+
 }

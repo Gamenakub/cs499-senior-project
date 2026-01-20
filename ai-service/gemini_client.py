@@ -8,7 +8,7 @@ from google.genai.errors import ServerError
 
 load_dotenv()
 
-API_KEYS = os.getenv("GEMINI_API_KEYS").split(",")
+API_KEYS = os.getenv("API_KEYS").split(",")
 MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 class GeminiKeyManager:

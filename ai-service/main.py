@@ -12,7 +12,7 @@ app = FastAPI()
 
 PROMPT = Path("summarize_prompt.txt").read_text(encoding="utf-8")
 KEY_MANAGER = GeminiKeyManager(
-    api_keys=os.getenv("GEMINI_API_KEYS").split(",")
+    api_keys=os.getenv("API_KEYS").split(",")
 )
 
 @app.post("/analyze")

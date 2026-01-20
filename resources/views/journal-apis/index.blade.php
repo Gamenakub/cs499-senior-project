@@ -12,7 +12,7 @@
 
         <a href="{{ route('journal-apis.create') }}"
            class="bg-blue-600 text-white px-4 py-2 rounded font-semibold">
-            +  Add New Journal API
+            + Add New Journal API
         </a>
     </header>
 
@@ -82,7 +82,7 @@
                                     type="checkbox"
                                     name="status"
                                     value="1"
-                                    {{ $api->status === \App\Enums\JournalApiStatus::class::ACTIVE ? 'checked' : '' }}
+                                    {{ $api->status === \App\Enums\JournalApi\JournalApiStatus::class::ACTIVE ? 'checked' : '' }}
                                     onchange="this.form.submit()"
                                     class="w-6 h-6 accent-blue-600 cursor-pointer"
                                 >
