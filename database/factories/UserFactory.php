@@ -2,42 +2,86 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Carbon\Carbon;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
- */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
     protected static ?string $password;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
+        $createdAt = fake()->dateTimeBetween(
+            '2025-01-01',
+            '2025-12-31'
+        );
+
+        $lastLogin = fake()->dateTimeBetween(
+            $createdAt,
+            '2025-12-31'
+        );
+
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
+
+            'email_verified_at' => fake()->boolean(80) ? $createdAt : null,
+
             'password' => static::$password ??= Hash::make('password'),
+
+            'profile_path' => fake()->boolean(70)
+                ? 'https://i.pravatar.cc/300?u=' . fake()->uuid()
+                : null,
+
+            'status' => fake()->randomElement(UserStatus::cases()),
+            'role' => UserRole::USER,
+
             'remember_token' => Str::random(10),
+
+            'created_at' => $createdAt,
+            'last_login' => $lastLogin,
+            'updated_at' => $lastLogin,
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
+    public function admin(): static
+    {
+        $createdAt = Carbon::create(2025, 12, 10, 9, 0, 0);
+        $lastLogin = Carbon::create(2025, 12, 10, 12, 0, 0);
+
+        return $this->state(fn () => [
+            'name' => 'Super Admin',
+            'email' => 'admin@test.com',
+            'role' => UserRole::ADMIN,
+            'status' => UserStatus::ACTIVE,
+            'email_verified_at' => $createdAt,
+            'created_at' => $createdAt,
+            'last_login' => $lastLogin,
+            'updated_at' => $lastLogin,
+        ]);
+    }
+
+    public function active(): static
+    {
+        return $this->state(fn () => [
+            'status' => UserStatus::ACTIVE,
+        ]);
+    }
+
+    public function banned(): static
+    {
+        return $this->state(fn () => [
+            'status' => UserStatus::BANNED,
+        ]);
+    }
+
     public function unverified(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn () => [
             'email_verified_at' => null,
         ]);
     }

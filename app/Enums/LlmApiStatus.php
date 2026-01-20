@@ -10,8 +10,8 @@ enum LlmApiStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::ACTIVE => 'active',
-            self::INACTIVE => 'inactive',
+            self::ACTIVE => 'Active',
+            self::INACTIVE => 'Inactive',
         };
     }
 }
