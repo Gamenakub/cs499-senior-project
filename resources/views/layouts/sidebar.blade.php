@@ -55,16 +55,41 @@
         </div>
 
         <div class="mt-auto p-4 border-t border-gray-300">
-            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded hover:bg-gray-100 text-red-500">
-                Logout
-            </a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+
+                <button type="submit"
+                        class="w-full flex items-center gap-3 px-3 py-2 rounded
+               hover:bg-gray-100 text-red-500 text-left">
+                    Logout
+                </button>
+            </form>
+
+
+            <a href="{{ route('profile.edit') }}"
+               class="flex px-3 py-2 rounded
+          hover:bg-gray-100
+          transition">
 
             <div class="flex items-center gap-3 mt-4">
-                <div class="text-sm">
-                    <div class="font-semibold">Administrator</div>
-                    <div class="text-gray-500">admin01@gmail.com</div>
+                    <div class="flex-shrink-0">
+                        <img
+                            src="{{ Auth::user()->profile_path }}"
+                            alt="Profile"
+                            class="w-10 h-10 rounded-full object-cover flex-shrink-0"
+                        >
+                    </div>
+
+                    <div class="text-sm overflow-hidden">
+                        <div class="font-semibold truncate">
+                            {{ Auth::user()->name }}
+                        </div>
+                        <div class="text-gray-500 truncate text-xs">
+                            {{ Auth::user()->email }}
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
     </aside>
 
