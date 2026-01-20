@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class UserController extends Controller
 {
@@ -14,6 +15,7 @@ class UserController extends Controller
      */
     public function index()
     {
+        Gate::authorize('viewAny', User::class);
         $users = User::orderByRaw(
             "CASE WHEN role = ? THEN 0 ELSE 1 END",
             [UserRole::ADMIN->value]
@@ -45,6 +47,7 @@ class UserController extends Controller
      */
     public function show(User $user)
     {
+        Gate::authorize('view', User::class);
         return view('users.show', compact('user'));
     }
 
@@ -53,6 +56,7 @@ class UserController extends Controller
      */
     public function edit(User $user)
     {
+        Gate::authorize('update', User::class);
         return view('users.edit', compact('user'));
     }
 
@@ -61,6 +65,7 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user)
     {
+        Gate::authorize('update', User::class);
         $validated = $request->validate([
             'status' => ['required', 'in:active,banned'],
         ]);
@@ -95,6 +100,7 @@ class UserController extends Controller
      */
     public function destroy(User $user)
     {
+        Gate::authorize('delete', User::class);
         if ($user->id === auth()->id()) {
             return redirect()
                 ->route('users.show', $user)
