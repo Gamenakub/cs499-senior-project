@@ -13,7 +13,13 @@ return new class extends Migration
     {
         Schema::create('journals', function (Blueprint $table) {
             $table->id();
+
+            $table->string('name')->nullable();
+            $table->string('issn', 9)->nullable()->unique();
+
             $table->timestamps();
+
+            $table->index('name');
         });
     }
 

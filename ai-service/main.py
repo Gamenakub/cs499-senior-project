@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from typing import List
 from schemas import Article
 from processors.summarize import summarize_articles
-from processors.filter import filter_relevant_articles
+from processors.filter import filter_articles
 from processors.classify import classify_articles
 from gemini_client import GeminiKeyManager
 from pathlib import Path
@@ -25,13 +25,9 @@ def analyze(articles: List[Article]):
         key_manager=KEY_MANAGER,
     )
 
-    relevant_articles = filter_relevant_articles(
+    relevant_articles = filter_articles(
         articles,
         classified,
     )
 
-    return {
-        "total": len(articles),
-        "relevant": len(relevant_articles),
-        "articles": relevant_articles,
-    }
+    return relevant_articles

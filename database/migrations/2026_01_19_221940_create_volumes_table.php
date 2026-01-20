@@ -11,8 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('imported_articles', function (Blueprint $table) {
+        Schema::create('volumes', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('journal_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->integer('volume');
+            $table->integer('issue');
+            $table->integer('year');
+
             $table->timestamps();
         });
     }
@@ -22,6 +30,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('imported_articles');
+        Schema::dropIfExists('volumes');
     }
 };

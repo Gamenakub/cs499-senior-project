@@ -6,13 +6,22 @@ def filter_articles(
     results: List[ClassificationResult],
 ) -> List[Article]:
 
-    titles = {
-        r.title.strip()
+    relevance_map = {
+        r.title.strip(): r.relevant
         for r in results
     }
 
-    return [
-        a
-        for a in articles
-        if a.title and a.title[0].strip() in titles
-    ]
+    output: List[Article] = []
+
+    for article in articles:
+        if not article.title:
+            article.relevant = False
+            output.append(article)
+            continue
+
+        title = article.title[0].strip()
+
+        article.relevant = relevance_map.get(title, False)
+        output.append(article)
+
+    return output

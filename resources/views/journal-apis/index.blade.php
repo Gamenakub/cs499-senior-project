@@ -35,7 +35,7 @@
             <tbody class="divide-y">
             @foreach ($apis as $api)
                 <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4">
+                    <td class="px-6">
                         <a href="{{ route('journal-apis.show', $api) }}"
                            class="font-semibold text-sm text-gray-900 hover:underline">
                             {{ $api->name }}
@@ -45,39 +45,31 @@
                     <td class="px-6 py-4 text-sm text-gray-600 max-w-md">
                         {{ $api->description ?: '-' }}
                     </td>
-                    <td class="px-6 py-4">
+                    <td class="px-6">
                         <div class="flex justify-end gap-6">
-                            @if ($api->sync_status === 'running')
-                                <button
-                                    type="button"
-                                    disabled
-                                    class="px-3 py-2 border rounded flex items-center gap-2 bg-gray-100 text-gray-500 cursor-not-allowed"
-                                >
-                                    <span class="animate-spin">⏳</span>
-                                    <span>Syncing...</span>
-                                </button>
-                            @elseif($api->sync_status === 'done')
-                                <form method="POST" action="{{ $api->update(['sync_status' => 'idle']) }}">
-                                    @csrf
-                                    <button
-                                        type="submit"
-                                        class="px-3 py-2 border rounded flex items-center gap-2"
-                                    >
-                                        <span>Done</span>
-                                    </button>
-                                </form>
+                            @if ($api->sync_status === 'done')
+                                <a href="{{ route('journal-apis.articles', $api) }}"
+                                   class="px-3 border rounded text-green-600 font-semibold hover:bg-green-50">
+                                    Results
+                                </a>
+
                             @else
-                                <form method="POST" action="{{ route('journal-apis.sync', $api) }}">
+                                <form method="POST"
+                                      action="{{ route('journal-apis.sync', $api) }}"
+                                      onsubmit="
+                    this.querySelector('.spinner').classList.remove('hidden');
+                    this.querySelector('.text').classList.add('hidden');
+                    this.querySelector('button').disabled = true;
+                  ">
                                     @csrf
-                                    <button
-                                        type="submit"
-                                        class="px-3 py-2 border rounded flex items-center gap-2"
-                                    >
-                                        <span>Sync</span>
+
+                                    <button type="submit"
+                                            class="px-3 border rounded flex items-center gap-2">
+                                        <span class="text">Sync</span>
+                                        <span class="spinner hidden animate-spin">⏳</span>
                                     </button>
                                 </form>
                             @endif
-
 
                             <form method="POST"
                                   action="{{ route('journal-apis.updateStatus', $api) }}">

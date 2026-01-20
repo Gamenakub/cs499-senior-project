@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ArticleStatus;
 use App\Enums\JournalApiStatus;
 use App\Http\Requests\JournalApiRequest;
-use App\Jobs\SyncJournalApiJob;
+use App\Models\Article;
+use App\Models\Journal;
 use App\Models\JournalApi;
+use App\Models\Volume;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use PhpParser\Node\Scalar\String_;
 use SimpleXMLElement;
 
 class JournalApiController extends Controller
@@ -86,6 +88,7 @@ class JournalApiController extends Controller
         return back();
     }
 
+
     /**
      * Remove the specified resource from storage.
      */
@@ -97,10 +100,243 @@ class JournalApiController extends Controller
 
     public function sync(JournalApi $journalApi)
     {
-        SyncJournalApiJob::dispatch($journalApi->id);
+        $baseUrl = $journalApi->endpoint;
+        $setName = $journalApi->query_parameter;
 
-        return back()->with('status', 'Sync started');
+        $records = [];
+        $resumptionToken = null;
+
+        $headers = [
+            'User-Agent' => 'Academic-RAG-Bot/1.0 (research use)',
+        ];
+
+        do {
+            $params = $resumptionToken
+                ? [
+                    'verb' => 'ListRecords',
+                    'resumptionToken' => $resumptionToken,
+                ]
+                : [
+                    'verb' => 'ListRecords',
+                    'metadataPrefix' => 'oai_dc',
+                    'set' => $setName,
+                ];
+
+            $response = Http::withHeaders($headers)
+                ->timeout(120)
+                ->get($baseUrl, $params);
+
+            if (! $response->successful()) {
+                return response()->json(['error' => 'Failed to fetch OAI records'], 500);
+            }
+
+            $xml = $this->cleanXml($response->body());
+
+            $root = simplexml_load_string($xml, null, LIBXML_NOCDATA);
+            if (! $root) {
+                return response()->json(['error' => 'Invalid XML'], 500);
+            }
+
+            $namespaces = $root->getNamespaces(true);
+            $oaiNs = $namespaces[''] ?? null;
+
+            if (! $oaiNs) {
+                return response()->json(['error' => 'OAI namespace missing'], 500);
+            }
+
+            $listRecords = $root->children($oaiNs)->ListRecords;
+
+            if (! $listRecords) {
+                break;
+            }
+
+            foreach ($listRecords->children($oaiNs)->record as $record) {
+
+                $header = $record->children($oaiNs)->header;
+                if ($header && (string)$header['status'] === 'deleted') {
+                    continue;
+                }
+
+                $metadata = $record->children($oaiNs)->metadata;
+                if (! $metadata) {
+                    continue;
+                }
+
+                $dc = $metadata
+                    ->children('http://www.openarchives.org/OAI/2.0/oai_dc/')
+                    ->dc;
+
+                if (! $dc) {
+                    continue;
+                }
+
+                $records[] = $this->extractDcFields($dc);
+            }
+
+            $token = $listRecords->resumptionToken;
+            $resumptionToken = $token && trim((string)$token) !== ''
+                ? trim((string)$token)
+                : null;
+
+            usleep(7 * 1_000_000);
+
+        } while ($resumptionToken);
+        $response = Http::timeout(0)->post(
+            config('services.ai.url') . '/analyze',
+            $records
+        );
+
+        $data = $response->json();
+
+        foreach ($data as $record) {
+
+            $issn = $this->extractIssn($record['source'] ?? []);
+
+            if (!$issn) {
+                Log::warning('ISSN not found', [
+                    'record' => $record,
+                ]);
+
+            }
+            $source = $record['source'][0] ?? null;
+
+            $journalName = $this->extractJournalName($source);
+
+            $journal = Journal::firstOrCreate(
+                ['issn' => $issn],
+                [
+                    'name' => $journalName,
+                ]
+            );
+
+            $volumeInfo = $this->extractVolumeFromSource($source);
+
+            $volumeNumber = $volumeInfo['volume'];
+            $issueNumber = $volumeInfo['issue'];
+            $year = $volumeInfo['year'];
+
+            $volume = null;
+
+            if ($volumeNumber) {
+                $volume = Volume::firstOrCreate(
+                    [
+                        'journal_id' => $journal->id,
+                        'volume' => $volumeNumber,
+                        'issue' => $issueNumber,
+                    ],
+                    [
+                        'year' => $year,
+                    ]
+                );
+            }
+
+            Article::create([
+                'journal_api_id' => $journalApi->id,
+                'journal_id'     => $journal->id,
+                'volume_id'      => $volume?->id,
+
+                'title'          => $record['title'][0] ?? null,
+                'abstract'       => $record['description'][0] ?? null,
+
+                'authors'        => $record['creator'] ?? [],
+                'keywords'       => $record['subject'] ?? [],
+
+                'language'       => $record['language'][0] ?? null,
+                'article_url'    => $record['identifier'][0] ?? null,
+                'full_paper_url' => $record['relation'][0] ?? null,
+
+                'sync_status'    => 'pending',
+                'status' => ($record['relevant'] ?? true)
+                    ? ArticleStatus::INCLUDE->value
+                    : ArticleStatus::EXCLUDE->value,
+            ]);
+
+        }
+        $journalApi->update([
+            'sync_status' => 'done',
+        ]);
+
+        return back();
     }
+
+    private function extractJournalName(?string $source): ?string
+    {
+        if (! $source) {
+            return null;
+        }
+
+        $name = trim(explode(';', $source, 2)[0]);
+
+        return $name !== '' ? $name : null;
+    }
+
+
+    private function extractIssn(array $sources): ?string
+    {
+        foreach ($sources as $source) {
+            if (preg_match('/\b\d{4}-\d{3}[0-9X]\b/', $source, $m)) {
+                return $m[0];
+            }
+        }
+        return null;
+    }
+
+    private function extractVolumeFromSource(?string $source): array
+    {
+        if (! $source) {
+            return ['volume' => null, 'issue' => null, 'year' => null];
+        }
+
+        if (preg_match(
+            '/Vol\.?\s*(\d+)\s*No\.?\s*(\d+)\s*\((\d{4})\)/i',
+            $source,
+            $m
+        )) {
+            return [
+                'volume' => (int) $m[1],
+                'issue'  => (int) $m[2],
+                'year'   => (int) $m[3],
+            ];
+        }
+
+        return ['volume' => null, 'issue' => null, 'year' => null];
+    }
+
+    private function cleanXml(string $xml): string
+    {
+        return preg_replace(
+            '/[\x00-\x08\x0B\x0C\x0E-\x1F]/',
+            '',
+            $xml
+        );
+    }
+
+    private function extractDcFields(\SimpleXMLElement $dc): array
+    {
+        $dc->registerXPathNamespace('dc', 'http://purl.org/dc/elements/1.1/');
+
+        $get = fn ($tag) => array_map(
+            'strval',
+            $dc->xpath("dc:$tag") ?: []
+        );
+
+        return [
+            'title'       => $get('title'),
+            'description' => $get('description'),
+            'publisher'   => $get('publisher'),
+            'date'        => $get('date'),
+            'language'    => $get('language'),
+            'format'      => $get('format'),
+            'creator'     => $get('creator'),
+            'subject'     => $get('subject'),
+            'type'        => $get('type'),
+            'identifier'  => $get('identifier'),
+            'source'      => $get('source'),
+            'relation'    => $get('relation'),
+        ];
+    }
+
+
 
 
 }

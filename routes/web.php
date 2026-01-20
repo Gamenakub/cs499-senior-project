@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\JournalApiController;
+use App\Http\Controllers\ArticleController;
 
 Route::resource('journal-apis', JournalApiController::class);
 Route::post(
@@ -18,3 +19,13 @@ Route::post(
     'journal-apis/{journalApi}/sync',
     [JournalApiController::class, 'sync']
 )->name('journal-apis.sync');
+
+Route::get(
+    '/journal-apis/{journalApi}/articles',
+    [ArticleController::class, 'showImported']
+)->name('journal-apis.articles');
+
+Route::patch(
+    '/articles/{article}/status',
+    [ArticleController::class, 'updateStatus']
+)->name('articles.updateStatus');
