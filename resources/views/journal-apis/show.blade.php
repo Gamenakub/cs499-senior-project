@@ -7,7 +7,7 @@
     <div class="flex items-center gap-2 text-sm mb-3">
         <a href="{{ route('journal-apis.index') }}"
            class="text-blue-600 underline hover:text-blue-400 hover:cursor-pointer">
-            Journal API Management
+            Article Sync
         </a>
         <span class="text-gray-400">/</span>
         <span class="text-gray-500">{{ $journalApi->name }}</span>

@@ -4,35 +4,51 @@
 
 @section('content')
 
-    {{-- Breadcrumb --}}
-    <div class="flex items-center gap-2 text-sm mb-3">
-        <a href="{{ route('journals.index') }}"
-           class="text-blue-600 underline hover:text-blue-400">
-            Journal Library
-        </a>
-        <span class="text-gray-400">/</span>
-        <a href="{{ route('journals.show', $journal) }}"
-           class="text-blue-600 underline hover:text-blue-400">
-            {{ $journal->name }}
-        </a>
-        <span class="text-gray-400">/</span>
-        <span class="text-gray-500">
-            {{ $volume->label }}
-        </span>
-    </div>
-
-    {{-- Header --}}
-    <header class="flex items-center justify-between mb-6">
-        <div>
-            <h2 class="text-2xl font-bold">
-                Articles
-            </h2>
-            <p class="text-sm text-gray-500">
-                {{ $journal->name }} · {{ $volume->label }}
-            </p>
+    @if(isset($journal) and isset($volume))
+        <div class="flex items-center gap-2 text-sm mb-3">
+            <a href="{{ route('journals.index') }}"
+               class="text-blue-600 underline hover:text-blue-400">
+                Journal Library
+            </a>
+            <span class="text-gray-400">/</span>
+            <a href="{{ route('journals.show', $journal) }}"
+               class="text-blue-600 underline hover:text-blue-400">
+                {{ $journal->name }}
+            </a>
+            <span class="text-gray-400">/</span>
+            <span class="text-gray-500">
+                {{ $volume->label }}
+            </span>
         </div>
-    </header>
-
+        <header class="flex items-center justify-between mb-6">
+            <div>
+                <h2 class="text-2xl font-bold">
+                    Articles
+                </h2>
+                <p class="text-sm text-gray-500">
+                    {{ $journal->name }} · {{ $volume->label }}
+                </p>
+            </div>
+        </header>
+    @else
+        <div class="flex items-center gap-2 text-sm mb-3">
+            <a href="{{ route('journal-apis.index') }}"
+               class="text-blue-600 underline hover:text-blue-400">
+                Article Sync
+            </a>
+            <span class="text-gray-400">/</span>
+            <span class="text-gray-500">
+                {{ $journalApi->name }}
+            </span>
+        </div>
+        <header class="flex items-center justify-between mb-6">
+            <div>
+                <h2 class="text-2xl font-bold">
+                    Articles
+                </h2>
+            </div>
+        </header>
+    @endif
     <div class="bg-white border rounded-lg overflow-hidden">
 
         <div class="max-h-[70vh] overflow-y-auto">
@@ -62,9 +78,8 @@
                 @forelse ($articles as $article)
                     <tr class="hover:bg-gray-50 align-top">
 
-                        {{-- Title + Abstract --}}
                         <td class="px-6 py-4">
-                            <a href="{{ route('articles.show', [$journal, $volume, $article]) }}"
+                            <a href="{{ route(isset($journal) ? 'articles.show': 'journal-apis.articles.show', [$article->journal, $article->volume, $article]) }}"
                                class="font-semibold text-sm text-gray-900 hover:underline">
                                 {{ $article->title ?? '—' }}
                             </a>
@@ -74,7 +89,6 @@
                             </div>
                         </td>
 
-                        {{-- Keywords (expanded quota) --}}
                         <td class="px-6 py-4">
                             @if (!empty($article->keywords))
                                 <div class="flex flex-wrap gap-1">
@@ -90,7 +104,6 @@
                             @endif
                         </td>
 
-                        {{-- Include checkbox --}}
                         <td class="px-6 py-4 text-right align-top">
                             <form method="POST"
                                   action="{{ route('articles.updateStatus', $article) }}">
@@ -101,12 +114,21 @@
 
                                 <input
                                     type="checkbox"
-                                    name="include"
-                                    value="1"
                                     {{ $article->status === \App\Enums\ArticleStatus::INCLUDE ? 'checked' : '' }}
-                                    onchange="this.form.submit()"
-                                    class="w-4 h-4 accent-blue-600 cursor-pointer mt-1"
-                                >
+                                    onchange="
+                                        fetch('{{ route('articles.updateStatus', $article) }}', {
+                                            method: 'PATCH',
+                                            headers: {
+                                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                                'Accept': 'application/json',
+                                                'Content-Type': 'application/json',
+                                            },
+                                            body: JSON.stringify({
+                                                include: this.checked ? 1 : 0
+                                            })
+                                        });
+                                    "
+                                    class="w-4 h-4 accent-blue-600 cursor-pointer mt-1">
                             </form>
                         </td>
 
@@ -124,11 +146,5 @@
         </div>
 
     </div>
-
-    @if ($articles->hasPages())
-        <div class="flex justify-end mt-6">
-            {{ $articles->links() }}
-        </div>
-    @endif
 
 @endsection

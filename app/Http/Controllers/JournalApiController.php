@@ -112,7 +112,7 @@ class JournalApiController extends Controller
 
     public function sync(JournalApi $journalApi)
     {
-        Gate::authorize('sync', $journalApi);
+        Gate::authorize('sync', JournalApi::class);
         $baseUrl = $journalApi->endpoint;
         $setName = $journalApi->query_parameter;
 
@@ -123,157 +123,161 @@ class JournalApiController extends Controller
             'User-Agent' => 'Academic-RAG-Bot/1.0 (research use)',
         ];
 
-        do {
-            $params = $resumptionToken
-                ? [
-                    'verb' => 'ListRecords',
-                    'resumptionToken' => $resumptionToken,
-                ]
-                : [
-                    'verb' => 'ListRecords',
-                    'metadataPrefix' => 'oai_dc',
-                    'set' => $setName,
-                ];
+        try {
+            do {
+                $params = $resumptionToken
+                    ? [
+                        'verb' => 'ListRecords',
+                        'resumptionToken' => $resumptionToken,
+                    ]
+                    : [
+                        'verb' => 'ListRecords',
+                        'metadataPrefix' => 'oai_dc',
+                        'set' => $setName,
+                    ];
 
-            $response = Http::withHeaders($headers)
-                ->timeout(120)
-                ->get($baseUrl, $params);
+                $response = Http::withHeaders($headers)
+                    ->timeout(120)
+                    ->get($baseUrl, $params);
 
-            if (! $response->successful()) {
-                return response()->json(['error' => 'Failed to fetch OAI records'], 500);
-            }
-
-            $xml = $this->cleanXml($response->body());
-
-            $root = simplexml_load_string($xml, null, LIBXML_NOCDATA);
-            if (! $root) {
-                return response()->json(['error' => 'Invalid XML'], 500);
-            }
-
-            $namespaces = $root->getNamespaces(true);
-            $oaiNs = $namespaces[''] ?? null;
-
-            if (! $oaiNs) {
-                return response()->json(['error' => 'OAI namespace missing'], 500);
-            }
-
-            $listRecords = $root->children($oaiNs)->ListRecords;
-
-            if (! $listRecords) {
-                break;
-            }
-
-            foreach ($listRecords->children($oaiNs)->record as $record) {
-
-                $header = $record->children($oaiNs)->header;
-                if ($header && (string)$header['status'] === 'deleted') {
-                    continue;
+                if (!$response->successful()) {
+                    return response()->json(['error' => 'Failed to fetch OAI records'], 500);
                 }
 
-                $metadata = $record->children($oaiNs)->metadata;
-                if (! $metadata) {
-                    continue;
+                $xml = $this->cleanXml($response->body());
+
+                $root = simplexml_load_string($xml, null, LIBXML_NOCDATA);
+                if (!$root) {
+                    return response()->json(['error' => 'Invalid XML'], 500);
                 }
 
-                $dc = $metadata
-                    ->children('http://www.openarchives.org/OAI/2.0/oai_dc/')
-                    ->dc;
+                $namespaces = $root->getNamespaces(true);
+                $oaiNs = $namespaces[''] ?? null;
 
-                if (! $dc) {
-                    continue;
+                if (!$oaiNs) {
+                    return response()->json(['error' => 'OAI namespace missing'], 500);
                 }
 
-                $records[] = $this->extractDcFields($dc);
-            }
+                $listRecords = $root->children($oaiNs)->ListRecords;
 
-            $token = $listRecords->resumptionToken;
-            $resumptionToken = $token && trim((string)$token) !== ''
-                ? trim((string)$token)
-                : null;
+                if (!$listRecords) {
+                    break;
+                }
 
-            usleep(7 * 1_000_000);
+                foreach ($listRecords->children($oaiNs)->record as $record) {
 
-        } while ($resumptionToken);
-        $response = Http::timeout(0)->post(
-            config('services.ai.url') . '/analyze',
-            $records
-        );
+                    $header = $record->children($oaiNs)->header;
+                    if ($header && (string)$header['status'] === 'deleted') {
+                        continue;
+                    }
 
-        $data = $response->json();
+                    $metadata = $record->children($oaiNs)->metadata;
+                    if (!$metadata) {
+                        continue;
+                    }
 
-        foreach ($data as $record) {
-            $externalId = $record['identifier'][0] ?? null;
+                    $dc = $metadata
+                        ->children('http://www.openarchives.org/OAI/2.0/oai_dc/')
+                        ->dc;
 
-            if (! $externalId) {
-                continue;
-            }
+                    if (!$dc) {
+                        continue;
+                    }
 
-            if (Article::where('article_url', $externalId)->exists()) {
-                continue;
-            }
+                    $records[] = $this->extractDcFields($dc);
+                }
 
+                $token = $listRecords->resumptionToken;
+                $resumptionToken = $token && trim((string)$token) !== ''
+                    ? trim((string)$token)
+                    : null;
 
-            $issn = $this->extractIssn($record['source'] ?? []);
+                usleep(7 * 1_000_000);
 
-            $source = $record['source'][0] ?? null;
-
-            $journalName = $this->extractJournalName($source);
-
-            $journal = Journal::firstOrCreate(
-                ['issn' => $issn],
-                [
-                    'name' => $journalName,
-                ]
+            } while ($resumptionToken);
+            $response = Http::timeout(0)->post(
+                config('services.ai.url') . 'analyze',
+                $records
             );
 
-            $volumeInfo = $this->extractVolumeFromSource($source);
+            $data = $response->json();
 
-            $volumeNumber = $volumeInfo['volume'];
-            $issueNumber = $volumeInfo['issue'];
-            $year = $volumeInfo['year'];
+            foreach ($data as $record) {
+                $externalId = $record['identifier'][0] ?? null;
 
-            $volume = null;
+                if (!$externalId) {
+                    continue;
+                }
 
-            if ($volumeNumber) {
-                $volume = Volume::firstOrCreate(
+                if (Article::where('article_url', $externalId)->exists()) {
+                    continue;
+                }
+
+
+                $issn = $this->extractIssn($record['source'] ?? []);
+
+                $source = $record['source'][0] ?? null;
+
+                $journalName = $this->extractJournalName($source);
+
+                $journal = Journal::firstOrCreate(
+                    ['issn' => $issn],
                     [
-                        'journal_id' => $journal->id,
-                        'volume' => $volumeNumber,
-                        'issue' => $issueNumber,
-                    ],
-                    [
-                        'year' => $year,
+                        'name' => $journalName,
                     ]
                 );
+
+                $volumeInfo = $this->extractVolumeFromSource($source);
+
+                $volumeNumber = $volumeInfo['volume'];
+                $issueNumber = $volumeInfo['issue'];
+                $year = $volumeInfo['year'];
+
+                $volume = null;
+
+                if ($volumeNumber) {
+                    $volume = Volume::firstOrCreate(
+                        [
+                            'journal_id' => $journal->id,
+                            'volume' => $volumeNumber,
+                            'issue' => $issueNumber,
+                        ],
+                        [
+                            'year' => $year,
+                        ]
+                    );
+                }
+
+                Article::create([
+                    'journal_api_id' => $journalApi->id,
+                    'journal_id' => $journal->id,
+                    'volume_id' => $volume?->id,
+
+                    'title' => $record['title'][0] ?? null,
+                    'abstract' => $record['description'][0] ?? null,
+
+                    'authors' => $record['creator'] ?? [],
+                    'keywords' => $record['subject'] ?? [],
+
+                    'language' => $record['language'][0] ?? null,
+                    'article_url' => $record['identifier'][0] ?? null,
+                    'full_paper_url' => $record['relation'][0] ?? null,
+
+                    'sync_status' => 'pending',
+                    'status' => ($record['relevant'] ?? true)
+                        ? ArticleStatus::INCLUDE->value
+                        : ArticleStatus::EXCLUDE->value,
+                ]);
+
             }
-
-            Article::create([
-                'journal_api_id' => $journalApi->id,
-                'journal_id'     => $journal->id,
-                'volume_id'      => $volume?->id,
-
-                'title'          => $record['title'][0] ?? null,
-                'abstract'       => $record['description'][0] ?? null,
-
-                'authors'        => $record['creator'] ?? [],
-                'keywords'       => $record['subject'] ?? [],
-
-                'language'       => $record['language'][0] ?? null,
-                'article_url'    => $record['identifier'][0] ?? null,
-                'full_paper_url' => $record['relation'][0] ?? null,
-
-                'sync_status'    => 'pending',
-                'status' => ($record['relevant'] ?? true)
-                    ? ArticleStatus::INCLUDE->value
-                    : ArticleStatus::EXCLUDE->value,
+            $journalApi->update([
+                'sync_status' => 'done',
             ]);
-
+            return back()->with('success', 'Articles sync successfully.');
+        } catch (\Throwable $e) {
+            $journalApi->update(['sync_status' => 'idle']);
+            throw $e;
         }
-        $journalApi->update([
-            'sync_status' => 'done',
-        ]);
-
-        return back()->with('success', 'Articles sync successfully.');
     }
 
     private function extractJournalName(?string $source): ?string

@@ -11,20 +11,6 @@ use Illuminate\Http\Request;
 
 class ArticleController extends Controller
 {
-    public function showImported(JournalApi $journalApi)
-    {
-        $articles = Article::query()
-            ->where('journal_api_id', $journalApi->id)
-            ->where('sync_status', 'pending')
-            ->latest()
-            ->get();
-
-        return view('articles.imported', [
-            'journalApi' => $journalApi,
-            'articles'   => $articles,
-        ]);
-    }
-
     public function updateStatus(Request $request, Article $article)
     {
         $article->update([
@@ -62,11 +48,25 @@ class ArticleController extends Controller
             ->where('volume_id', $volume->id)
             ->where('sync_status', 'saved')
             ->latest()
-            ->paginate(10);
+            ->get();
 
         return view('articles.index', compact(
             'journal',
             'volume',
+            'articles'
+        ));
+    }
+
+    public function indexBySync(JournalApi $journalApi)
+    {
+        $articles = Article::query()
+            ->where('journal_api_id', $journalApi->id)
+            ->where('sync_status', 'pending')
+            ->latest()
+            ->get();
+
+        return view('articles.index', compact(
+            'journalApi',
             'articles'
         ));
     }
@@ -83,6 +83,12 @@ class ArticleController extends Controller
             'article'
         ));
     }
+
+    public function showBySync(JournalApi $journalApi, Article $article)
+    {
+        return view('articles.show', compact('journalApi', 'article'));
+    }
+
 
 
     /**

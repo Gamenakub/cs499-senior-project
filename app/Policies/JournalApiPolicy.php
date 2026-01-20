@@ -65,10 +65,8 @@ class JournalApiPolicy
         return false;
     }
 
-    public function sync(User $user, JournalApi $journalApi): bool
+    public function sync(User $user): bool
     {
-        return $user->isAdmin()
-            && $journalApi->status === JournalApiStatus::ACTIVE
-            && $journalApi->sync_status === JournalApiSyncStatus::IDLE;
+        return $user->isAdmin();
     }
 }

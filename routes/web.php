@@ -34,8 +34,13 @@ Route::middleware('auth')->group(function () {
 
     Route::get(
         '/journal-apis/{journalApi}/articles',
-        [ArticleController::class, 'showImported']
+        [ArticleController::class, 'indexBySync']
     )->name('journal-apis.articles');
+
+    Route::get(
+        '/journal-apis/{journalApi}/articles/{article}',
+        [ArticleController::class, 'showBySync']
+    )->name('journal-apis.articles.show');
 
     Route::patch(
         '/articles/{article}/updateStatus',
