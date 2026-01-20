@@ -10,8 +10,8 @@ enum UserStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::ACTIVE => 'active',
-            self::BANNED => 'banned',
+            self::ACTIVE => 'Active',
+            self::BANNED => 'Banned',
         };
     }
 }

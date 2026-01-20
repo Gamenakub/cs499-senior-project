@@ -67,7 +67,7 @@
 
                     {{-- role --}}
                     <td class="px-6 py-4 text-sm text-gray-700 truncate">
-                        {{ ucfirst($user->role) }}
+                        {{ $user->role->label() }}
                     </td>
 
                     {{-- status --}}

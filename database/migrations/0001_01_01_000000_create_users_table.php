@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('password');
             $table->string('profile_path')->nullable();
-            $table->enum('status', ['active', 'banned'])->default('active');
+            $table->string('status')->default('active');
             $table->string('role')->default('user');
             $table->timestamp('email_verified_at')->nullable();
             $table->rememberToken();

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -12,7 +13,10 @@ class UserController extends Controller
      */
     public function index()
     {
-        $users = User::orderByRaw("CASE WHEN role = 'admin' THEN 0 ELSE 1 END")
+        $users = User::orderByRaw(
+            "CASE WHEN role = ? THEN 0 ELSE 1 END",
+            [UserRole::ADMIN->value]
+        )
             ->orderBy('updated_at', 'desc')
             ->paginate(6);
 

@@ -2,9 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Carbon\Carbon;
 
 class UserFactory extends Factory
 {
@@ -12,18 +15,66 @@ class UserFactory extends Factory
 
     public function definition(): array
     {
+        $createdAt = fake()->dateTimeBetween(
+            '2025-01-01',
+            '2025-12-31'
+        );
+
+        $updatedAt = fake()->dateTimeBetween(
+            $createdAt,
+            '2025-12-31'
+        );
+
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => fake()->boolean(80) ? now() : null,
+
+            'email_verified_at' => fake()->boolean(80) ? $createdAt : null,
+
             'password' => static::$password ??= Hash::make('password'),
+
             'profile_path' => fake()->boolean(70)
                 ? 'https://i.pravatar.cc/300?u=' . fake()->uuid()
                 : null,
-            'status' => fake()->randomElement(['active', 'banned']),
-            'role' => 'user',
+
+            'status' => fake()->randomElement(UserStatus::cases()),
+            'role' => UserRole::USER,
+
             'remember_token' => Str::random(10),
+
+            'created_at' => $createdAt,
+            'updated_at' => $updatedAt,
         ];
+    }
+
+    public function admin(): static
+    {
+        $createdAt = Carbon::create(2025, 12, 10, 9, 0, 0);
+        $updatedAt = Carbon::create(2025, 12, 10, 12, 0, 0);
+
+        return $this->state(fn () => [
+            'name' => 'Super Admin',
+            'email' => 'admin@test.com',
+            'role' => UserRole::ADMIN,
+            'status' => UserStatus::ACTIVE,
+            'email_verified_at' => $createdAt,
+            'created_at' => $createdAt,
+            'updated_at' => $updatedAt,
+        ]);
+    }
+
+    public function active(): static
+    {
+        return $this->state(fn () => [
+            'status' => UserStatus::ACTIVE,
+        ]);
+    }
+
+    public function banned(): static
+    {
+        return $this->state(fn () => [
+            'status' => UserStatus::BANNED,
+        ]);
     }
 
     public function unverified(): static
@@ -32,26 +83,4 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
-
-    public function active(): static
-    {
-        return $this->state(fn () => [
-            'status' => 'active',
-        ]);
-    }
-
-    public function banned(): static
-    {
-        return $this->state(fn () => [
-            'status' => 'banned',
-        ]);
-    }
-
-    public function admin(): static
-    {
-        return $this->state(fn () => [
-            'role' => 'admin',
-        ]);
-    }
 }
-
