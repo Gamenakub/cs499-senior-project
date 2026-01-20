@@ -118,6 +118,9 @@ class JournalApiController extends Controller
 
         $records = [];
         $resumptionToken = null;
+        $existingIdentifiers = Article::pluck('article_url')
+            ->filter()
+            ->flip();
 
         $headers = [
             'User-Agent' => 'Academic-RAG-Bot/1.0 (research use)',
@@ -184,7 +187,19 @@ class JournalApiController extends Controller
                         continue;
                     }
 
-                    $records[] = $this->extractDcFields($dc);
+                    $dcFields = $this->extractDcFields($dc);
+
+                    $identifier = $dcFields['identifier'][0] ?? null;
+
+                    if (! $identifier) {
+                        continue;
+                    }
+
+                    if (isset($existingIdentifiers[$identifier])) {
+                        continue;
+                    }
+
+                    $records[] = $dcFields;
                 }
 
                 $token = $listRecords->resumptionToken;
@@ -195,6 +210,11 @@ class JournalApiController extends Controller
                 usleep(7 * 1_000_000);
 
             } while ($resumptionToken);
+
+            if (empty($records)) {
+                return back()->with('success', 'No new articles to sync.');
+            }
+
             $response = Http::timeout(0)->post(
                 config('services.ai.url') . '/analyze',
                 $records
