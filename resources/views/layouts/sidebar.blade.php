@@ -5,23 +5,32 @@
     <title>@yield('title', 'ComSci Research AI')</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
 </head>
-
-<body class="bg-gray-100 h-screen overflow-hidden">
-
+<body class="bg-gray-100 overflow-hidden">
 <div class="flex h-screen">
 
-    <aside class="w-64 bg-white border-r border-gray-300 flex flex-col justify-between">
+    <aside
+        id="sidebar"
+        class="fixed top-0 left-0 z-40 w-64 h-screen
+           bg-white border-r border-gray-300
+           flex flex-col
+           transform -translate-x-full transition-transform duration-300
+           md:static md:translate-x-0">
+
         <div>
-            <div class="p-6 font-bold text-xl text-blue-600">
+            <div class="flex items-center justify-between p-4 md:hidden">
+                <div class="font-bold text-blue-600">ComSci Research AI</div>
+                <button id="closeSidebar" class="text-2xl">&times;</button>
+            </div>
+
+            <div class="hidden md:block p-6 font-bold text-xl text-blue-600">
                 ComSci<br>Research AI
             </div>
 
             <nav class="px-4 space-y-1">
-                <a href="{{ route('article-sync') }}"
+                <a href="{{ route('journal-apis.index') }}"
                    class="block px-3 py-2 rounded
-                   {{ request()->routeIs('article-sync')
+                   {{ request()->routeIs('journal-apis.*')
                         ? 'bg-blue-50 text-blue-600'
                         : 'hover:bg-gray-100' }}">
                     Article Sync
@@ -45,15 +54,16 @@
             </nav>
         </div>
 
-        <div class="p-4 border-t border-gray-300">
-            <a href="#"
-               class="block px-3 py-2 rounded hover:bg-gray-100 text-red-500">
+        <div class="mt-auto p-4 border-t border-gray-300">
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded hover:bg-gray-100 text-red-500">
                 Logout
             </a>
 
-            <div class="mt-4 text-sm">
-                <div class="font-semibold">Administrator</div>
-                <div class="text-gray-500">admin01@gmail.com</div>
+            <div class="flex items-center gap-3 mt-4">
+                <div class="text-sm">
+                    <div class="font-semibold">Administrator</div>
+                    <div class="text-gray-500">admin01@gmail.com</div>
+                </div>
             </div>
         </div>
     </aside>
@@ -95,6 +105,5 @@
     </div>
 
 </div>
-
 </body>
 </html>

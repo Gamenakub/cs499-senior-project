@@ -25,6 +25,20 @@ services:
             - mysql
             - redis
             - mailpit
+
+    ai:
+        build:
+            context: ./ai-service
+        container_name: ai-service
+        ports:
+            - '8001:8000'
+        volumes:
+            - ./ai-service:/app
+        env_file:
+            - ./ai-service/.env
+        networks:
+            - sail
+
     mysql:
         image: 'mysql:8.4'
         ports:
