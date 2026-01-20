@@ -8,7 +8,10 @@
 </head>
 <body class="bg-gray-100 overflow-hidden">
 <div class="flex h-screen">
-
+    <div
+        id="sidebarOverlay"
+        class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden md:hidden">
+    </div>
     <aside
         id="sidebar"
         class="fixed top-0 left-0 z-40 w-64 h-screen
@@ -16,7 +19,6 @@
            flex flex-col
            transform -translate-x-full transition-transform duration-300
            md:static md:translate-x-0">
-
         <div>
             <div class="flex items-center justify-between p-4 md:hidden">
                 <div class="font-bold text-blue-600">ComSci Research AI</div>
@@ -64,21 +66,53 @@
         </div>
 
         <div class="mt-auto p-4 border-t border-gray-300">
-            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded hover:bg-gray-100 text-red-500">
-                Logout
-            </a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+
+                <button type="submit"
+                        class="w-full flex items-center gap-3 px-3 py-2 rounded
+               hover:bg-gray-100 text-red-500 text-left">
+                    Logout
+                </button>
+            </form>
+
+
+            <a href="{{ route('profile.edit') }}"
+               class="flex px-3 py-2 rounded
+          hover:bg-gray-100
+          transition">
 
             <div class="flex items-center gap-3 mt-4">
-                <div class="text-sm">
-                    <div class="font-semibold">Administrator</div>
-                    <div class="text-gray-500">admin01@gmail.com</div>
+                    <div class="flex-shrink-0">
+                        <img
+                            src="{{ Auth::user()->profile_path }}"
+                            alt="Profile"
+                            class="w-10 h-10 rounded-full object-cover flex-shrink-0"
+                        >
+                    </div>
+
+                    <div class="text-sm overflow-hidden">
+                        <div class="font-semibold truncate">
+                            {{ Auth::user()->name }}
+                        </div>
+                        <div class="text-gray-500 truncate text-xs">
+                            {{ Auth::user()->email }}
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
     </aside>
 
     <div class="flex-1 flex flex-col overflow-hidden">
-
+        <div class="md:hidden flex items-center p-4 bg-white border-b">
+            <button id="openSidebar" class="text-2xl mr-3">
+                ☰
+            </button>
+            <div class="font-bold text-blue-600 text-2xl">
+                ComSci Research AI
+            </div>
+        </div>
         <main class="flex-1 overflow-y-auto p-6">
 
             @if (session('success'))

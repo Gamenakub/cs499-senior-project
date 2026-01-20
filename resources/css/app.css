@@ -1,19 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap');
 
-/* Tailwind v4 ใช้บรรทัดเดียว */
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 @layer base {
     body {
-        font-family:
-            "Google Sans",
-            ui-sans-serif;
+        font-family: 'Google Sans', ui-sans-serif, system-ui;
     }
-    button {
-        cursor: pointer;
-    }
-}
-
-[x-cloak] {
-    display: none !important;
 }

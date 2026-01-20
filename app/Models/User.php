@@ -61,4 +61,23 @@ class User extends Authenticatable
             fn ($value) => $value ?? asset('images/default-avatar.jpg')
         );
     }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::ADMIN;
+    }
+
+    public function isUser(): bool
+    {
+        return $this->role === UserRole::USER;
+    }
+
+    public function getRedirectRoute(): string
+    {
+        if ($this->isAdmin()) {
+            return route('journal-apis.index');
+        }
+
+        return route('dashboard');
+    }
 }

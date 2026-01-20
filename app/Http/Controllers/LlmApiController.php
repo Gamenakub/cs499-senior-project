@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\LlmApi;
 use App\Enums\LlmApiStatus;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class LlmApiController extends Controller
 {
@@ -13,6 +14,7 @@ class LlmApiController extends Controller
      */
     public function index()
     {
+        Gate::authorize('viewAny', LlmApi::class);
         $apis = LlmApi::latest()->get();
 
         return view('llm-apis.index', compact('apis'));
@@ -23,6 +25,7 @@ class LlmApiController extends Controller
      */
     public function create()
     {
+        Gate::authorize('create', LlmApi::class);
         return view('llm-apis.create');
     }
 
@@ -31,6 +34,7 @@ class LlmApiController extends Controller
      */
     public function store(Request $request)
     {
+        Gate::authorize('create', LlmApi::class);
         LlmApi::create($this->validatedData($request));
 
         return redirect()
@@ -44,6 +48,7 @@ class LlmApiController extends Controller
      */
     public function show(LlmApi $llmApi)
     {
+        Gate::authorize('view', LlmApi::class);
         return view('llm-apis.show', compact('llmApi'));
     }
 
@@ -52,6 +57,7 @@ class LlmApiController extends Controller
      */
     public function edit(LlmApi $llmApi)
     {
+        Gate::authorize('update', LlmApi::class);
         return view('llm-apis.edit', compact('llmApi'));
     }
 
@@ -60,6 +66,7 @@ class LlmApiController extends Controller
      */
     public function update(Request $request, LlmApi $llmApi)
     {
+        Gate::authorize('update', LlmApi::class);
         $llmApi->update(
             $this->validatedData($request)
         );
@@ -74,6 +81,7 @@ class LlmApiController extends Controller
      */
     public function destroy(LlmApi $llmApi)
     {
+        Gate::authorize('delete', LlmApi::class);
         $llmApi->delete();
 
         return redirect()
@@ -86,6 +94,7 @@ class LlmApiController extends Controller
      */
     public function updateStatus(Request $request, LlmApi $llmApi)
     {
+        Gate::authorize('update', LlmApi::class);
         $llmApi->update([
             'status' => $request->boolean('active')
                 ? LlmApiStatus::ACTIVE
