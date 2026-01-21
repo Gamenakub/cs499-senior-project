@@ -171,6 +171,10 @@ sail yarn dev
 หลังจากติดตั้งเสร็จเรียบร้อย สามารถเข้าใช้งานระบบผ่านเว็บเบราว์เซอร์ได้ที่
 > http://localhost
 
+## Account พื้นฐาน
+- User - email: user@test.com password: password
+- Admin - email: admin@test.com password: password
+
 ## การหยุดการทำงานของระบบ
 
 หากต้องการหยุด container สามารถใช้คำสั่ง
