@@ -31,7 +31,9 @@ class AuthenticatedSessionController extends Controller
 
         $user = Auth::user();
 
-        return redirect()->intended(auth()->user()->getRedirectRoute());
+        $user->update(['last_login' => now()]);
+
+        return redirect()->intended($user->getRedirectRoute());
     }
 
     /**

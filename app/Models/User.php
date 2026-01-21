@@ -26,6 +26,7 @@ class User extends Authenticatable
         'profile_path',
         'status',
         'role',
+        'last_login'
     ];
 
     /**
@@ -78,6 +79,6 @@ class User extends Authenticatable
             return route('journal-apis.index');
         }
 
-        return route('dashboard');
+        return route('home');
     }
 }

@@ -73,6 +73,10 @@ Route::resource('llm-apis', LlmApiController::class);
         [LlmApiController::class, 'updateStatus']
     )->name('llm-apis.status');
 
+    Route::get('/home', function () {
+        return view('home');
+    });
+
     Route::resource('users', UserController::class);
 });
 
