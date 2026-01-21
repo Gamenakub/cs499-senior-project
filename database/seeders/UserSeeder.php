@@ -13,6 +13,7 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         User::factory()->admin()->create();
+        User::factory()->testUser()->create();
 
         User::factory()
             ->count(40)

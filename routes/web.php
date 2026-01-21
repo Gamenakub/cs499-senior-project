@@ -75,7 +75,7 @@ Route::resource('llm-apis', LlmApiController::class);
 
     Route::get('/home', function () {
         return view('home');
-    });
+    })->name('home');
 
     Route::resource('users', UserController::class);
 });

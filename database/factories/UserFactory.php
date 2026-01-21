@@ -65,6 +65,23 @@ class UserFactory extends Factory
         ]);
     }
 
+    public function testUser(): static
+    {
+        $createdAt = Carbon::create(2025, 12, 15, 10, 0, 0);
+        $lastLogin = Carbon::create(2025, 12, 15, 11, 0, 0);
+
+        return $this->state(fn () => [
+            'name' => 'Test User',
+            'email' => 'user@test.com',
+            'role' => UserRole::USER,
+            'status' => UserStatus::ACTIVE,
+            'email_verified_at' => $createdAt,
+            'created_at' => $createdAt,
+            'last_login' => $lastLogin,
+            'updated_at' => $lastLogin,
+        ]);
+    }
+
     public function active(): static
     {
         return $this->state(fn () => [
