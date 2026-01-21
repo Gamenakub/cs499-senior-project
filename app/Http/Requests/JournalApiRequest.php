@@ -39,7 +39,6 @@ class JournalApiRequest extends FormRequest
                 'max:255',
             ],
             'status' => [
-                'required',
                 'string',
                 Rule::in(['active', 'inactive']),
             ],

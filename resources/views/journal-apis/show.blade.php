@@ -19,12 +19,6 @@
                 <h1 class="text-2xl font-semibold text-gray-800">
                     {{ $journalApi->name }}
                 </h1>
-
-                @if($journalApi->status->value === 'active')
-                    <span class="text-xs font-medium bg-green-100 text-green-700 px-2 py-0.5 rounded-full">
-                    Active
-                </span>
-                @endif
             </div>
 
             <p class="text-sm text-gray-500 mt-1">
@@ -42,11 +36,6 @@
 
                 <div class="text-sm text-gray-500">Query Parameter</div>
                 <div class="text-sm text-gray-800">{{ $journalApi->query_parameter }}</div>
-
-                <div class="text-sm text-gray-500">Status</div>
-                <div class="text-sm text-gray-800 capitalize">
-                    {{ $journalApi->status->value }}
-                </div>
             </div>
         </div>
 

@@ -65,28 +65,6 @@
             <p class="{{ $errorText }}">{{ $message }}</p>
             @enderror
         </div>
-
-        <div>
-            <label class="{{ $labelBase }}">
-                Status <span class="text-red-500">*</span>
-            </label>
-            <select
-                name="status"
-                class="{{ $inputBase }} @error('status') {{ $errorBase }} @enderror">
-                <option value="">-- Select --</option>
-                <option value="active"
-                    @selected(old('status', $journalApi->status->value ?? '') === 'active')>
-                    Active
-                </option>
-                <option value="inactive"
-                    @selected(old('status', $journalApi->status->value ?? '') === 'inactive')>
-                    Inactive
-                </option>
-            </select>
-            @error('status')
-            <p class="{{ $errorText }}">{{ $message }}</p>
-            @enderror
-        </div>
     </div>
 
     <div>
