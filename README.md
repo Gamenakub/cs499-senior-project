@@ -51,7 +51,7 @@ alias sail='sh $([ -f sail ] && echo sail || echo vendor/bin/sail)'
 
 ### 2. ตั้งค่าไฟล์ Environment
 
-คัดลอกไฟล์ `.env.example` เป็น `.env`
+คัดลอกไฟล์ `.env.example` เป็น `.env` ทั้งใน ai-service และโปรเจค Laravel
 ```bash
 cp .env.example .env
 ```
@@ -106,6 +106,14 @@ REDIS_PORT=6379
 REDIS_PREFIX=""
 ```
 
+#### AI Service
+ใส่ Gemini API Keys สำหรับการคัดกรองบทความโดยหากมีหลาย API Key ให้คั่นด้วย comma
+
+Example:
+```env
+API_KEYS="abc,def"
+```
+
 ### 3. ติดตั้ง Dependencies ของโปรเจกต์
 
 เนื่องจากโฟลเดอร์ `vendor/` ถูกกำหนดให้ ignore ในระบบควบคุมเวอร์ชัน
@@ -142,6 +150,21 @@ sail artisan key:generate
 
 ```bash
 sail artisan migrate --seed
+```
+
+### 7. ติดตั้ง Dependencies ของ Frontend
+
+ติดตั้ง Node dependencies สำหรับการ preprocess asset ด้วย Vite
+
+```bash
+sail yarn install
+```
+
+### 8. รัน Vite
+สั่งให้ vite ทำงานใน dev mode
+
+```bash
+sail yarn dev
 ```
 
 ## การเข้าใช้งานระบบ
