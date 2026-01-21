@@ -76,7 +76,7 @@ class User extends Authenticatable
     public function getRedirectRoute(): string
     {
         if ($this->isAdmin()) {
-            return route('journal-apis.index');
+            return route('journals.index');
         }
 
         return route('home');
