@@ -49,7 +49,7 @@
                         <div class="flex justify-end items-center gap-4">
 
                             @if ($api->sync_status === 'done')
-                                <a href="{{ route('journal-apis.articles', $api) }}"
+                                <a href="{{ route('journal-apis.articles', ['journalApi' => $api]) }}"
                                    class="
                                         relative inline-flex items-center justify-center
                                         w-28 h-10

@@ -79,10 +79,18 @@
                     <tr class="hover:bg-gray-50 align-top">
 
                         <td class="px-6 py-4">
-                            <a href="{{ route(isset($journal) ? 'articles.show': 'journal-apis.articles.show', [$article->journal, $article->volume, $article]) }}"
-                               class="font-semibold text-sm text-gray-900 hover:underline">
-                                {{ $article->title ?? '—' }}
-                            </a>
+                            @if(isset($journal) && isset($volume))
+                                <a href="{{ route('articles.show', [$journal, $volume, $article]) }}"
+                                   class="font-semibold text-sm text-gray-900 hover:underline">
+                                    {{ $article->title ?? '—' }}
+                                </a>
+                            @else
+                                <a href="{{ route('journal-apis.articles.show', [$journalApi, $article]) }}"
+                                   class="font-semibold text-sm text-gray-900 hover:underline">
+                                    {{ $article->title ?? '—' }}
+                                </a>
+                            @endif
+
 
                             <div class="text-sm text-gray-600 mt-2 leading-relaxed line-clamp-3">
                                 {{ $article->abstract ?? '' }}
