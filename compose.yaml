@@ -34,6 +34,7 @@ services:
             - '8001:8000'
         volumes:
             - ./ai-service:/app
+            - hf-cache:/root/.cache/huggingface
         env_file:
             - ./ai-service/.env
         networks:
@@ -107,4 +108,6 @@ volumes:
     sail-mysql:
         driver: local
     sail-redis:
+        driver: local
+    hf-cache:
         driver: local
