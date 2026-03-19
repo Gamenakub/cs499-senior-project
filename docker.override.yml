@@ -9,6 +9,12 @@ services:
     networks:
       - shared-network
 
+  svelte-frontend:
+    networks:
+      - shared-network
+    environment:
+      - LARAVEL_API_URL=http://laravel-api
+
 networks:
   shared-network:
     name: cs499-project-network

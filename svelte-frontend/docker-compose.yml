@@ -1,9 +1,9 @@
 services:
-  frontend:
+  svelte-frontend:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: svelte-app-dev
+    container_name: svelte-frontend
     ports:
       - "3000:5173"
     volumes:
