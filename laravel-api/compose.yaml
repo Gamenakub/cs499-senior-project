@@ -1,5 +1,5 @@
 services:
-    laravel.test:
+    laravel-api:
         build:
             context: './vendor/laravel/sail/runtimes/8.5'
             dockerfile: Dockerfile
@@ -25,19 +25,6 @@ services:
             - redis
             - mailpit
 
-    ai:
-        build:
-            context: ./ai-service
-        container_name: ai-service
-        ports:
-            - '8001:8000'
-        volumes:
-            - ./ai-service:/app
-            - hf-cache:/root/.cache/huggingface
-        env_file:
-            - ./ai-service/.env
-        networks:
-            - sail
     vite:
         image: node:22
         working_dir: /var/www/html
@@ -49,7 +36,7 @@ services:
         networks:
             - sail
         depends_on:
-            - laravel.test
+            - laravel-api
     mysql:
         image: 'mysql:8.4'
         ports:

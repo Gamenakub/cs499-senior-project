@@ -1,0 +1,14 @@
+services:
+  laravel-api:
+    networks:
+      - shared-network
+    environment:
+      - PYTHON_API_URL=http://python-api
+
+  python-api:
+    networks:
+      - shared-network
+
+networks:
+  shared-network:
+    name: cs499-project-network

@@ -5,6 +5,7 @@ from gemini_client import GeminiKeyManager, safe_generate, clean_json_output
 
 CHUNK_SIZE = 5
 
+
 def classify_articles(
     articles: List[SummarizedArticle],
     prompt_template: str,
@@ -19,12 +20,13 @@ def classify_articles(
     ]
 
     for batch in batches:
+
         payload = json.dumps(
             [
                 {
                     "title": a.title,
-                    "description": a.description,
-                    "subject": a.subject,
+                    "abstract": a.description,
+                    "keywords": a.subject,
                 }
                 for a in batch
             ],
@@ -35,6 +37,7 @@ def classify_articles(
         prompt = prompt_template.format(articles=payload)
 
         response = safe_generate(prompt, key_manager)
+
         if response is None:
             continue
 
@@ -42,14 +45,14 @@ def classify_articles(
             cleaned = clean_json_output(response.text)
             parsed = json.loads(cleaned)
 
-            if isinstance(parsed, dict):
-                parsed = [parsed]
+            for i, r in enumerate(parsed):
 
-            for r in parsed:
+                relevant = str(r).strip().lower() == "yes"
+
                 results.append(
                     ClassificationResult(
-                        title=r.get("title", "").strip(),
-                        relevant=bool(r.get("relevant")),
+                        article_url=batch[i].article_url,
+                        relevant=relevant,
                     )
                 )
 
