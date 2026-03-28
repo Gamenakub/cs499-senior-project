@@ -3,99 +3,87 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Services\Neo4jService;
-use App\Helpers\ArticleMapper;
+use App\Services\ArticleService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class ArticleController extends Controller
 {
-    public function index(Neo4jService $neo4j)
+    public function index(ArticleService $service)
     {
         return response()->json([
-            'data' => $neo4j->getArticles()
+            'data' => $service->getAll()
         ]);
     }
 
-    public function store(Request $request, Neo4jService $neo4j)
+    public function store(Request $request, ArticleService $service)
     {
-        $mapped = ArticleMapper::map($request->all());
-        $mapped['article_id'] = (string) Str::uuid();
+        $id = $service->create($request->all());
 
-        $neo4j->upsertArticle($mapped);
-
-        return response()->json([
-            'id' => $mapped['article_id']
-        ], 201);
+        return response()->json(['id' => $id], 201);
     }
 
-    public function show(string $article_id, Neo4jService $neo4j)
+    public function show(string $id, ArticleService $service)
     {
         return response()->json([
-            'data' => $neo4j->findArticleById($article_id)
+            'data' => $service->find($id)
         ]);
     }
 
-    public function update(Request $request, string $article_id, Neo4jService $neo4j)
+    public function update(Request $request, string $id, ArticleService $service)
     {
-        $neo4j->updateArticleStatus(
-            $article_id,
-            $request->input('status')
-        );
+        $service->updateStatus($id, $request->input('status'));
 
         return response()->json(['message' => 'updated']);
     }
 
-    public function destroy(string $article_id, Neo4jService $neo4j)
+    public function destroy(string $id, ArticleService $service)
     {
-        $neo4j->deleteArticle($article_id);
+        $service->delete($id);
 
         return response()->json(['message' => 'deleted']);
     }
 
-    public function updateStatus(Request $request, string $article_id, Neo4jService $neo4j)
+    public function updateStatus(Request $request, string $id, ArticleService $service)
     {
-        $status = $request->boolean('include') ? 'include' : 'exclude';
-
-        $neo4j->updateArticleStatus($article_id, $status);
+        $service->toggleInclude($id, $request->boolean('include'));
 
         return response()->json(['message' => 'status updated']);
     }
 
-    public function saveImported(Neo4jService $neo4j)
+    public function saveImported(ArticleService $service)
     {
-        $neo4j->updateSyncStatus('pending', 'saved');
+        $service->saveImported();
 
         return response()->json([
             'message' => 'Articles saved successfully.'
         ]);
     }
 
-    public function indexByVolume($journal, $volume, Neo4jService $neo4j)
+    public function indexByVolume($journal, $volume, ArticleService $service)
     {
         return response()->json([
-            'data' => $neo4j->getArticlesByVolume($journal, $volume)
+            'data' => $service->getByVolume($journal, $volume)
         ]);
     }
 
-    public function indexBySync($journalApi, Neo4jService $neo4j)
+    public function indexBySync(ArticleService $service)
     {
         return response()->json([
-            'data' => $neo4j->getArticlesBySyncStatus('pending')
+            'data' => $service->getBySync()
         ]);
     }
 
-    public function showWithRelation($journal, $volume, string $article_id, Neo4jService $neo4j)
+    public function showWithRelation($journal, $volume, string $id, ArticleService $service)
     {
         return response()->json([
-            'data' => $neo4j->findArticleById($article_id)
+            'data' => $service->find($id)
         ]);
     }
 
-    public function showBySync($journalApi, string $article_id, Neo4jService $neo4j)
+    public function showBySync(string $id, ArticleService $service)
     {
         return response()->json([
-            'data' => $neo4j->findArticleById($article_id)
+            'data' => $service->find($id)
         ]);
     }
 }
