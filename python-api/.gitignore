@@ -29,7 +29,7 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
-import/*.dump
+import/
 __pycache__/
 
 # PyInstaller
