@@ -1,6 +1,9 @@
 from pydantic import BaseModel, Field
 from typing import List, Optional, Dict
 
+from pydantic import BaseModel
+from typing import List, Optional, Dict
+
 class Article(BaseModel):
     id: Optional[str] = None
     issueId: Optional[str] = None
@@ -27,3 +30,12 @@ class SummarizedArticle(BaseModel):
 class ClassificationResult(BaseModel):
     title: str
     relevant: bool
+
+class SearchRequest(BaseModel):
+    query: str
+    k: int = 20
+
+class SearchResult(BaseModel):
+    id: str
+    score: float
+

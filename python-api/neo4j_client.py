@@ -1,74 +1,122 @@
 from neo4j import GraphDatabase
-from typing import List
 
 class Neo4jClient:
+
     def __init__(self, uri, user, password, index_name):
-        self.driver = GraphDatabase.driver(
-            uri,
-            auth=(user, password),
-        )
+        self.driver = GraphDatabase.driver(uri, auth=(user, password))
         self.index_name = index_name
 
     def close(self):
         self.driver.close()
 
-    def search_similar(self, embedding, top_k=1):
+    def search_similar_topics(self, embedding):
+
         query = f"""
+        MATCH (t:Topic)
+        WITH count(t) AS total
+
         CALL db.index.vector.queryNodes(
             '{self.index_name}',
-            $top_k,
+            total,
             $embedding
         )
         YIELD node, score
+
         RETURN node.rdfs__label AS label, score
         ORDER BY score DESC
         """
 
         with self.driver.session() as session:
-            result = session.run(
-                query,
-                embedding=embedding,
-                top_k=top_k,
-            )
-            return result.data()
-    def create_article_topic_rel(self, article_url: str, topic_label: str):
+            return session.run(query, embedding=embedding).data()
+
+    def resolve_equivalent(self, label):
+
         query = """
-        MATCH (a:Article {article_url: $article_url})
-        MATCH (t:ns0__Topic)
-        WHERE toLower(t.rdfs__label) = toLower($label)
-        MERGE (a)-[:HAS_TOPIC]->(t)
+        MATCH (a:Topic)
+        WHERE toLower(a.rdfs__label) = toLower($label)
+        OPTIONAL MATCH (a)-[:preferentialEquivalent]->(b:Topic)
+        RETURN coalesce(b.rdfs__label, a.rdfs__label) AS final_label
+        LIMIT 1
         """
 
         with self.driver.session() as session:
-            session.run(
-                query,
-                article_url=article_url,
-                label=topic_label,
-            )
+            r = session.run(query, label=label).single()
+            return r["final_label"] if r else label
 
-    def upsert_article(
-        self,
-        article_url: str,
-        title: str,
-        abstract: str,
-        keywords: List[str],
-        embedding: List[float]
-    ):
+    def filter_specific_topics(self, labels):
+
         query = """
-        MERGE (a:Article {article_url: $article_url})
-        SET a.title = $title,
-            a.abstract = $abstract,
-            a.keywords = $keywords,
-            a.embedding = $embedding
+        UNWIND $labels AS lbl
+        MATCH (t:Topic)
+        WHERE toLower(t.rdfs__label) = toLower(lbl)
+        WITH collect(t) AS nodes
+
+        UNWIND nodes AS n
+        WITH n, nodes
+
+        WHERE NOT EXISTS {
+            MATCH (parent:Topic)-[:superTopicOf*1..]->(n)
+            WHERE parent IN nodes
+        }
+
+        RETURN n.rdfs__label AS label
         """
 
         with self.driver.session() as session:
-            session.run(
-                query,
-                article_url=article_url,
-                title=title,
-                abstract=abstract,
-                keywords=keywords,
-                embedding=embedding,
-            )
+            result = session.run(query, labels=labels).data()
+            return [r["label"] for r in result]
 
+    def get_parent_topics(self, labels):
+
+        query = """
+        UNWIND $labels AS lbl
+        MATCH (parent:Topic)-[:superTopicOf]->(child:Topic)
+        WHERE toLower(child.rdfs__label) = toLower(lbl)
+        RETURN DISTINCT parent.rdfs__label AS label
+        """
+
+        with self.driver.session() as session:
+            return [r["label"] for r in session.run(query, labels=labels).data()]
+
+    def get_articles(self, labels, batch_size=5000):
+
+        query = """
+        MATCH (root:Topic)
+        WHERE toLower(root.rdfs__label) = toLower($label)
+        MATCH (root)-[:superTopicOf*0..]->(desc:Topic)
+        MATCH (desc)-[:topicOf]->(a:Article)
+
+        OPTIONAL MATCH (i:Issue)-[:containsArticle]->(a)
+
+        WHERE a.status = "include"
+
+        RETURN DISTINCT
+            elementId(a) AS id,
+            i.id AS issue_id,
+            a.title_en AS title_en,
+            a.title_th AS title_th,
+            a.abstract_en AS abstract_en,
+            a.abstract_th AS abstract_th,
+            a.keywords AS keywords,
+            a.embedding AS embedding,
+            a.article_url AS article_url
+        """
+
+        with self.driver.session() as session:
+
+            for label in labels:
+
+                result = session.run(query, label=label)
+
+                batch = []
+
+                for record in result:
+
+                    batch.append(record.data())
+
+                    if len(batch) >= batch_size:
+                        yield batch
+                        batch = []
+
+                if batch:
+                    yield batch
