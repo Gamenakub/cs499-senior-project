@@ -1,20 +1,23 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List, Optional, Dict
 
 class Article(BaseModel):
-    title: List[str] = Field(default_factory=list)
-    description: List[str] = Field(default_factory=list)
-    publisher: List[str] = Field(default_factory=list)
-    date: List[str] = Field(default_factory=list)
-    language: List[str] = Field(default_factory=list)
-    format: List[str] = Field(default_factory=list)
-    creator: List[str] = Field(default_factory=list)
-    subject: List[str] = Field(default_factory=list)
-    type: List[str] = Field(default_factory=list)
-    identifier: List[str] = Field(default_factory=list)
-    source: List[str] = Field(default_factory=list)
-    relation: List[str] = Field(default_factory=list)
-    relevant: Optional[bool] = None
+    id: Optional[str] = None
+    issueId: Optional[str] = None
+
+    title: Dict[str, Optional[str]]
+    abstract: Dict[str, Optional[str]]
+
+    authors: List[dict] = []
+    keywords: List[str] = []
+
+    doi: Optional[str] = None
+    article_url: Optional[str] = None
+
+    status: Optional[str] = None
+    published_at: Optional[str] = None
+    paper_url: Optional[str] = None
+    sync_status: Optional[str] = None
 
 class SummarizedArticle(BaseModel):
     title: str

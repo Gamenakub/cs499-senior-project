@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Helpers;
+
+class ArticleMapper
+{
+    public static function map(array $article): array
+    {
+        $grouped = [];
+
+        foreach ($article['authors'] ?? [] as $a) {
+            if (!$a || !isset($a['order'])) continue;
+
+            $order = $a['order'];
+
+            if (!isset($grouped[$order])) {
+                $grouped[$order] = [
+                    'id' => $a['id'],
+                    'name' => [
+                        'en' => null,
+                        'th' => null,
+                    ],
+                    'order' => $order,
+                ];
+            }
+
+            if ($a['language'] === 'en') {
+                $grouped[$order]['name']['en'] = $a['name'];
+            } else {
+                $grouped[$order]['name']['th'] = $a['name'];
+            }
+        }
+
+        ksort($grouped);
+
+        $authors = array_values($grouped);
+
+        return [
+            'id' => $article['article_id'] ?? null,
+            'issueId' => $article['issue_id'] ?? null,
+
+            'title' => [
+                'en' => $article['title_en'] ?? null,
+                'th' => $article['title_th'] ?? null,
+            ],
+
+            'abstract' => [
+                'en' => $article['abstract_en'] ?? null,
+                'th' => $article['abstract_th'] ?? null,
+            ],
+
+            'authors' => $authors,
+
+            'keywords' => $article['keywords'] ?? [],
+
+            'doi' => $article['doi'] ?? null,
+            'article_url' => $article['article_url'] ?? null,
+
+            'status' => $article['status'],
+
+            'published_at' => $article['published_at'] ?? null,
+            'paper_url' => $article['full_paper_url'] ?? null,
+            'sync_status' => $article['sync_status'] ?? 'pending',
+        ];
+    }
+}

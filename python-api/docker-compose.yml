@@ -17,8 +17,8 @@ services:
     image: neo4j:5.26-enterprise
     container_name: neo4j
     ports:
-      - "7474:7474"
-      - "7687:7687"
+      - "2547:7474"
+      - "2004:7687"
 
     environment:
       - NEO4J_AUTH=neo4j/password
