@@ -10,9 +10,11 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "ext-simplexml": "*",
         "laravel/framework": "^12.0",
+        "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.10.1",
-        "ext-simplexml": "*"
+        "laudis/neo4j-php-client": "^3.4"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

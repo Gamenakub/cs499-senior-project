@@ -15,6 +15,10 @@ services:
     environment:
       - LARAVEL_API_URL=http://laravel-api
 
+  neo4j:
+    networks:
+      - shared-network
+
 networks:
   shared-network:
     name: cs499-project-network
