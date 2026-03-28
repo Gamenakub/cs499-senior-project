@@ -6,6 +6,7 @@ from typing import List, Optional, Dict
 
 class Article(BaseModel):
     id: Optional[str] = None
+    article_id: Optional[str] = None
     issueId: Optional[str] = None
 
     title: Dict[str, Optional[str]]

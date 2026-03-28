@@ -119,7 +119,7 @@ def search(req: SearchRequest):
 
     return [
         {
-            "id": article["id"],
+            "id": article["article_id"],
             "score": float(score)
         }
         for score, article in results

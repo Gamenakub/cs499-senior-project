@@ -114,7 +114,7 @@ def semantic_search(query: str, k=20):
 
     for batch in neo4j.get_articles(current_topics):
         for art in batch:
-            all_articles[art["id"]] = art
+            all_articles[art["article_id"]] = art
 
     expand_round = 0
 

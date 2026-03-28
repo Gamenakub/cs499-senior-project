@@ -92,6 +92,7 @@ class Neo4jClient:
 
         RETURN DISTINCT
             elementId(a) AS id,
+            a.article_id AS article_id,
             i.id AS issue_id,
             a.title_en AS title_en,
             a.title_th AS title_th,

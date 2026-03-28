@@ -13,6 +13,12 @@ return new class extends Migration
     {
         Schema::create('search_results', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('search_session_id')->constrained()->cascadeOnDelete();
+
+            $table->string('article_id');
+            $table->float('score');
+            $table->integer('rank');
+
             $table->timestamps();
         });
     }

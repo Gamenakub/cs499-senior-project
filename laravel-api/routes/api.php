@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\API\SearchSessionController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 
@@ -76,4 +77,10 @@ Route::middleware(['auth:sanctum'])->as('api.')->group(function () {
         });
 
     Route::apiResource('articles', ArticleController::class);
+
+    Route::post('/search', [SearchSessionController::class, 'search']);
+    Route::get('/search-history', [SearchSessionController::class, 'history']);
+    Route::get('/search/{id}', [SearchSessionController::class, 'show']);
+    Route::get('/search/{id}/results', [SearchSessionController::class, 'getResults']);
+    Route::delete('/search/{id}', [SearchSessionController::class, 'destroy']);
 });
