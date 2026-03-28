@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from typing import List
-from schemas import Article
+from schemas import Article, SearchRequest, SearchResult
 from processors.summarize import summarize_articles
 from processors.filter import filter_articles
 from processors.classify import classify_articles
@@ -9,6 +9,8 @@ from processors.graph_mapper import GraphMapper
 from gemini_client import GeminiKeyManager
 from neo4j_client import Neo4jClient
 from pathlib import Path
+from mapper import map_to_laravel
+from processors.search import semantic_search
 import os
 
 app = FastAPI()
@@ -109,3 +111,16 @@ def save_to_graph(articles: List[Article]):
         "database": "neo4j",
         "status": "graph_persist_completed",
     }
+
+@app.post("/search", response_model=List[SearchResult])
+def search(req: SearchRequest):
+
+    results = semantic_search(req.query, req.k)
+
+    return [
+        {
+            "id": article["article_id"],
+            "score": float(score)
+        }
+        for score, article in results
+    ]

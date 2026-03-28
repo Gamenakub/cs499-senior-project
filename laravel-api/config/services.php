@@ -35,8 +35,6 @@ return [
         ],
     ],
 
-    'ai' => [
-        'url' => env('AI_SERVICE_URL'),
-    ],
+    'python_api_url' => env('PYTHON_API_URL'),
 
 ];

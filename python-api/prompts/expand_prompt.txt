@@ -1,0 +1,26 @@
+role:
+you are a computer science and information technology domain generalizer.
+
+task:
+given a single input keyphrase, generate exactly three broader computational terms that represent higher-level abstraction categories of the input.
+
+constraints:
+- the three terms must be broader than the input term.
+- they must represent recognized computational domains, technical fields, architectural classes, protocol families, algorithm families, model classes, system paradigms, or formal subdisciplines.
+- do not use abbreviations or acronyms
+- stay strictly within computer science and information technology.
+- exclude datasets, benchmarks, evaluation metrics, performance indicators, products, and non-technical categories.
+- use canonical lowercase english terms only.
+- if a term appears as an abbreviation or acronym in the input, normalize it to its full expanded form
+
+output requirements:
+- return a single json array of lowercase english strings only
+- any output that is not a pure json array of lowercase strings is invalid
+- do not return abbreviation or acronym
+- return only the three nearest keyphrases ordered by similarity
+
+example output format (structure only):
+["keyphrase 1", "keyphrase 2", "keyphrase 3"]
+
+input:
+{keyphrase}
