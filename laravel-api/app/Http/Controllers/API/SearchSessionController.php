@@ -7,30 +7,62 @@ use App\Models\SearchResult;
 use App\Models\SearchSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use App\Services\Neo4jService;
 use Illuminate\Support\Facades\Log;
+use App\Services\ArticleService;
 
 class SearchSessionController extends Controller
 {
     public function search(Request $request)
     {
         $request->validate([
-            'query' => 'required|string',
+            'query' => 'nullable|string',
+            'year_from' => 'nullable|integer',
+            'year_to' => 'nullable|integer',
+            'authors' => 'nullable|array',
+            'journal_id' => 'nullable|string',
+            'issue_id' => 'nullable|string',
         ]);
 
-        $query = $request->input('query');
+        if (
+            !$request->filled('query') &&
+            !$request->filled('year_from') &&
+            !$request->filled('year_to') &&
+            !$request->filled('authors') &&
+            !$request->filled('journal_id') &&
+            !$request->filled('issue_id')
+        ) {
+            return response()->json([
+                'message' => 'At least one search parameter is required.'
+            ], 422);
+        }
+
+        $isAdvanced = $this->isAdvanced($request);
+
+        $payload = [
+            'query' => $request->input('query'),
+            'k' => 20,
+            'year_from' => $request->input('year_from'),
+            'year_to' => $request->input('year_to'),
+            'authors' => $request->input('authors', []),
+            'journal_id' => $request->input('journal_id'),
+            'issue_id' => $request->input('issue_id'),
+        ];
+
+        Log::info("================authors==============");
+        Log::info($request->input('authors'));
+
+        $endpoint = $isAdvanced ? '/search-advance' : '/search';
 
         $response = Http::timeout(0)
-        ->post(env('PYTHON_API_URL') . '/search', [
-            'query' => $query,
-            'k' => 20
-        ]);
+            ->post(env('PYTHON_API_URL') . $endpoint, $payload);
 
         $results = $response->json();
 
+        $queryText = $request->input('query') ?? '';
+
         $session = SearchSession::create([
             'user_id' => auth()->id(),
-            'query' => $query
+            'query' => $queryText
         ]);
 
         foreach ($results as $i => $r) {
@@ -43,13 +75,26 @@ class SearchSessionController extends Controller
         }
 
         return response()->json([
-            'id' => $session->id,
-            'query' => $session->query,
-            'created_at' => $session->created_at
+            'data' => [
+                'id' => $session->id,
+                'query' => $session->query,
+                'type' => $isAdvanced ? 'advanced' : 'basic',
+                'created_at' => $session->created_at
+            ]
         ]);
     }
 
-    public function getResults($sessionId, Request $request, Neo4jService $neo4j)
+    private function isAdvanced(Request $request): bool
+    {
+        return
+            $request->filled('year_from') ||
+            $request->filled('year_to') ||
+            $request->filled('authors') ||
+            $request->filled('journal_id') ||
+            $request->filled('issue_id');
+    }
+
+    public function getResults($sessionId, Request $request, ArticleService $articleService)
     {
         $pageSize = $request->get('pageSize', 10);
 
@@ -57,13 +102,21 @@ class SearchSessionController extends Controller
             ->orderBy('rank')
             ->paginate($pageSize);
 
-        Log::info($results);
-        $results->getCollection()->transform(function ($item) use ($neo4j) {
-            $item->article = $neo4j->findArticleById($item->article_id);
+        // 🔥 เติม article + relation (journal, issue, authors)
+        $results->getCollection()->transform(function ($item) use ($articleService) {
+            $item->article = $articleService->find($item->article_id);
             return $item;
         });
 
-        return response()->json($results);
+        return response()->json([
+            'data' => $results->items(),
+            'meta' => [
+                'current_page' => $results->currentPage(),
+                'last_page' => $results->lastPage(),
+                'per_page' => $results->perPage(),
+                'total' => $results->total(),
+            ]
+        ]);
     }
 
     public function history()
@@ -72,7 +125,15 @@ class SearchSessionController extends Controller
             ->latest()
             ->paginate(10);
 
-        return response()->json($sessions);
+        return response()->json([
+            'data' => $sessions->items(),
+            'meta' => [
+                'current_page' => $sessions->currentPage(),
+                'last_page' => $sessions->lastPage(),
+                'per_page' => $sessions->perPage(),
+                'total' => $sessions->total(),
+            ]
+        ]);
     }
 
     public function show($id)
@@ -81,9 +142,11 @@ class SearchSessionController extends Controller
             ->findOrFail($id);
 
         return response()->json([
-            'id' => $session->id,
-            'query' => $session->query,
-            'created_at' => $session->created_at
+            'data' => [
+                'id' => $session->id,
+                'query' => $session->query,
+                'created_at' => $session->created_at
+            ]
         ]);
     }
 

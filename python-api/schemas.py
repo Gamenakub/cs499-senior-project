@@ -33,8 +33,14 @@ class ClassificationResult(BaseModel):
     relevant: bool
 
 class SearchRequest(BaseModel):
-    query: str
+    query: Optional[str] = None
     k: int = 20
+
+    year_from: Optional[int] = None
+    year_to: Optional[int] = None
+    authors: Optional[List[str]] = None
+    journal_id: Optional[str] = None
+    issue_id: Optional[str] = None
 
 class SearchResult(BaseModel):
     id: str

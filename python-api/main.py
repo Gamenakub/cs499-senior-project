@@ -12,6 +12,7 @@ from pathlib import Path
 from mapper import map_to_laravel
 from processors.search import semantic_search
 import os
+from processors.search_advance import search_advance
 
 app = FastAPI()
 
@@ -116,6 +117,19 @@ def save_to_graph(articles: List[Article]):
 def search(req: SearchRequest):
 
     results = semantic_search(req.query, req.k)
+
+    return [
+        {
+            "id": article["article_id"],
+            "score": float(score)
+        }
+        for score, article in results
+    ]
+
+@app.post("/search-advance", response_model=List[SearchResult])
+def search_advance_api(req: SearchRequest):
+
+    results = search_advance(req.dict())
 
     return [
         {

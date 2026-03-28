@@ -36,6 +36,22 @@ class ArticleMapper
         $authors = array_values($grouped);
 
         return [
+            'journal' => isset($article['journal']) ? [
+                'id' => $article['journal']['id'] ?? null,
+                'name' => [
+                    'th' => $article['journal']['name_th'] ?? null,
+                    'en' => $article['journal']['name_en'] ?? null,
+                ],
+            ] : null,
+
+            'issue' => isset($article['issue']) ? [
+                'id' => $article['issue']['id'] ?? null,
+                'name' => [
+                    'th' => $article['issue']['name_th'] ?? null,
+                    'en' => $article['issue']['name_en'] ?? null,
+                ],
+            ] : null,
+
             'id' => $article['article_id'] ?? null,
             'issueId' => $article['issue_id'] ?? null,
 

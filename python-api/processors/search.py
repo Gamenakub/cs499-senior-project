@@ -44,7 +44,7 @@ def normalize(x):
         return np.zeros_like(x)
     return (x - x.min()) / (x.max() - x.min())
 
-def semantic_search(query: str, k=20):
+def semantic_search(query: str, k=20, candidates=None):
 
     extract_prompt = open("prompts/extract_prompt.txt", encoding="utf-8").read()
     expand_prompt = open("prompts/expand_prompt.txt", encoding="utf-8").read()
@@ -135,10 +135,14 @@ def semantic_search(query: str, k=20):
 
     neo4j.close()
 
-    if not all_articles:
-        return []
-
-    article_list = list(all_articles.values())
+    if candidates is not None:
+        article_list = candidates
+        print(len(candidates))
+        print(candidates[:3])
+    else:
+        if not all_articles:
+            return []
+        article_list = list(all_articles.values())
 
     query_embedding = bi_encoder.encode(
         query,
@@ -188,4 +192,4 @@ def semantic_search(query: str, k=20):
         reverse=True
     )
 
-    return ranked
+    return ranked[:k]

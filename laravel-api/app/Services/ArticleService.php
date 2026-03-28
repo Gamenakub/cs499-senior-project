@@ -21,7 +21,18 @@ class ArticleService
             $article = $r->get('a')->getProperties()->toArray();
 
             $article['authors'] = $r->get('authors')->toArray();
-            $article['issue_id'] = $r->get('issue_id');
+
+            $article['issue'] = [
+                'id' => $r->get('issue_id'),
+                'name_th' => $r->get('issue_name_th'),
+                'name_en' => $r->get('issue_name_en'),
+            ];
+
+            $article['journal'] = [
+                'id' => $r->get('journal_id'),
+                'name_th' => $r->get('journal_name_th'),
+                'name_en' => $r->get('journal_name_en'),
+            ];
 
             return ArticleMapper::map($article);
         });
@@ -43,8 +54,20 @@ class ArticleService
         if (!$record) return null;
 
         $article = $record->get('a')->getProperties()->toArray();
+
         $article['authors'] = $record->get('authors')->toArray();
-        $article['issue_id'] = $record->get('issue_id');
+
+        $article['issue'] = [
+            'id' => $record->get('issue_id'),
+            'name_th' => $record->get('issue_name_th'),
+            'name_en' => $record->get('issue_name_en'),
+        ];
+
+        $article['journal'] = [
+            'id' => $record->get('journal_id'),
+            'name_th' => $record->get('journal_name_th'),
+            'name_en' => $record->get('journal_name_en'),
+        ];
 
         return ArticleMapper::map($article);
     }
@@ -83,7 +106,18 @@ class ArticleService
             $article = $r->get('a')->getProperties()->toArray();
 
             $article['authors'] = $r->get('authors')->toArray();
-            $article['issue_id'] = $r->get('issue_id');
+
+            $article['issue'] = [
+                'id' => $r->get('issue_id'),
+                'name_th' => $r->get('issue_name_th'),
+                'name_en' => $r->get('issue_name_en'),
+            ];
+
+            $article['journal'] = [
+                'id' => $r->get('journal_id'),
+                'name_th' => $r->get('journal_name_th'),
+                'name_en' => $r->get('journal_name_en'),
+            ];
 
             return ArticleMapper::map($article);
         });

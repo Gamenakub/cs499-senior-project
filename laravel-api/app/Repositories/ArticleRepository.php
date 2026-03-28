@@ -42,8 +42,17 @@ class ArticleRepository
 
             OPTIONAL MATCH (a)<-[r:writes]-(au:Author)
             OPTIONAL MATCH (i:Issue)-[:containsArticle]->(a)
+            OPTIONAL MATCH (j:Journal)-[:hasIssue]->(i)
 
-            RETURN a, i.id AS issue_id,
+            RETURN a,
+            i.id AS issue_id,
+            i.name_th AS issue_name_th,
+            i.name_en AS issue_name_en,
+
+            j.id AS journal_id,
+            j.name_th AS journal_name_th,
+            j.name_en AS journal_name_en,
+
             collect({
                 id: au.id,
                 name: au.name,
@@ -56,22 +65,37 @@ class ArticleRepository
     public function getAll($limit)
     {
         return $this->client->run('
-            MATCH (a:Article)
-            OPTIONAL MATCH (a)<-[r:writes]-(au:Author)
-            OPTIONAL MATCH (i:Issue)-[:containsArticle]->(a)
+        MATCH (a:Article)
 
-            WITH a, i.id AS issue_id,
-            collect({
-                id: au.id,
-                name: au.name,
-                language: au.language,
-                order: r.order
-            }) as authors
+        OPTIONAL MATCH (a)<-[r:writes]-(au:Author)
+        OPTIONAL MATCH (i:Issue)-[:containsArticle]->(a)
+        OPTIONAL MATCH (j:Journal)-[:hasIssue]->(i)
 
-            RETURN a, issue_id, authors
-            ORDER BY a.published_at DESC
-            LIMIT $limit
-        ', ['limit' => $limit]);
+        WITH a,
+
+        i.id AS issue_id,
+        i.name_th AS issue_name_th,
+        i.name_en AS issue_name_en,
+
+        j.id AS journal_id,
+        j.name_th AS journal_name_th,
+        j.name_en AS journal_name_en,
+
+        collect({
+            id: au.id,
+            name: au.name,
+            language: au.language,
+            order: r.order
+        }) as authors
+
+        RETURN a,
+        issue_id, issue_name_th, issue_name_en,
+        journal_id, journal_name_th, journal_name_en,
+        authors
+
+        ORDER BY a.published_at DESC
+        LIMIT $limit
+    ', ['limit' => $limit]);
     }
 
     public function updateStatus($id, $status)
@@ -118,7 +142,16 @@ class ArticleRepository
 
         OPTIONAL MATCH (a)<-[r:writes]-(au:Author)
 
-        WITH a, i.id AS issue_id,
+        WITH a,
+
+        i.id AS issue_id,
+        i.name_th AS issue_name_th,
+        i.name_en AS issue_name_en,
+
+        j.id AS journal_id,
+        j.name_th AS journal_name_th,
+        j.name_en AS journal_name_en,
+
         collect({
             id: au.id,
             name: au.name,
@@ -126,7 +159,11 @@ class ArticleRepository
             order: r.order
         }) as authors
 
-        RETURN a, issue_id, authors
+        RETURN a,
+        issue_id, issue_name_th, issue_name_en,
+        journal_id, journal_name_th, journal_name_en,
+        authors
+
         ORDER BY a.published_at DESC
     ', compact('journal', 'volume'));
     }
