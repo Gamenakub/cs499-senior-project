@@ -72,6 +72,10 @@ class Neo4jService
             ['id' => $id]
         );
 
+        if ($result->count() === 0) {
+            return null;
+        }
+
         $record = $result->first();
 
         if (!$record) return null;

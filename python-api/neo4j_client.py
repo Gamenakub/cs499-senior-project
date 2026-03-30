@@ -78,6 +78,58 @@ class Neo4jClient:
         with self.driver.session() as session:
             return [r["label"] for r in session.run(query, labels=labels).data()]
 
+    def get_narrower_topics(self, topic_labels, limit=3):
+        query = """
+        UNWIND $labels AS label
+
+        MATCH (t:Topic)
+        WHERE toLower(t.rdfs__label) = toLower(label)
+
+        MATCH (t)<-[:superTopicOf]-(parent:Topic)
+        MATCH (parent)-[:superTopicOf]->(child:Topic)
+
+        WHERE NOT toLower(child.rdfs__label) IN [x IN $labels | toLower(x)]
+
+        WITH DISTINCT child
+
+        OPTIONAL MATCH (child)-[:topicOf]->(a:Article)
+        WITH child, COUNT(a) AS article_count
+
+        ORDER BY article_count DESC
+        LIMIT $limit
+
+        RETURN child.rdfs__label AS topic, article_count
+        """
+        with self.driver.session() as session:
+            result = session.run(query, labels=topic_labels, limit=limit)
+            return [r["topic"] for r in result]
+
+
+    def get_broader_topics(self, topic_labels, limit=3):
+        query = """
+        UNWIND $labels AS label
+
+        MATCH (t:Topic)
+        WHERE toLower(t.rdfs__label) = toLower(label)
+
+        MATCH (t)<-[:superTopicOf]-(parent:Topic)
+
+        WHERE NOT toLower(parent.rdfs__label) IN [x IN $labels | toLower(x)]
+
+        WITH DISTINCT parent
+
+        OPTIONAL MATCH (parent)-[:topicOf]->(a:Article)
+        WITH parent, COUNT(a) AS article_count
+
+        ORDER BY article_count DESC
+        LIMIT $limit
+
+        RETURN parent.rdfs__label AS topic, article_count
+        """
+        with self.driver.session() as session:
+            result = session.run(query, labels=topic_labels, limit=limit)
+            return [r["topic"] for r in result]
+
     def get_articles(self, labels, batch_size=5000):
 
         query = """

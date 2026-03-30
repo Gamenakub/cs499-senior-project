@@ -56,13 +56,19 @@ class SearchSessionController extends Controller
         $response = Http::timeout(0)
             ->post(env('PYTHON_API_URL') . $endpoint, $payload);
 
-        $results = $response->json();
+        $data = $response->json();
+
+        $results = $data['results'] ?? [];
+        $narrower = $data['narrower_topics'] ?? [];
+        $broader = $data['broader_topics'] ?? [];
 
         $queryText = $request->input('query') ?? '';
 
         $session = SearchSession::create([
             'user_id' => auth()->id(),
-            'query' => $queryText
+            'query' => $queryText,
+            'narrower_topics' => $narrower,
+            'broader_topics' => $broader,
         ]);
 
         foreach ($results as $i => $r) {
@@ -79,6 +85,8 @@ class SearchSessionController extends Controller
                 'id' => $session->id,
                 'query' => $session->query,
                 'type' => $isAdvanced ? 'advanced' : 'basic',
+                'narrower_topics' => $narrower,
+                'broader_topics' => $broader,
                 'created_at' => $session->created_at
             ]
         ]);
@@ -102,7 +110,6 @@ class SearchSessionController extends Controller
             ->orderBy('rank')
             ->paginate($pageSize);
 
-        // 🔥 เติม article + relation (journal, issue, authors)
         $results->getCollection()->transform(function ($item) use ($articleService) {
             $item->article = $articleService->find($item->article_id);
             return $item;
@@ -125,8 +132,19 @@ class SearchSessionController extends Controller
             ->latest()
             ->paginate(10);
 
+        $data = collect($sessions->items())->map(function ($session) {
+            return [
+                'id' => $session->id,
+                'query' => $session->query,
+                'type' => $this->detectType($session),
+                'narrower_topics' => $session->narrower_topics ?? [],
+                'broader_topics' => $session->broader_topics ?? [],
+                'created_at' => $session->created_at,
+            ];
+        });
+
         return response()->json([
-            'data' => $sessions->items(),
+            'data' => $data,
             'meta' => [
                 'current_page' => $sessions->currentPage(),
                 'last_page' => $sessions->lastPage(),
@@ -134,6 +152,14 @@ class SearchSessionController extends Controller
                 'total' => $sessions->total(),
             ]
         ]);
+    }
+
+    private function detectType($session): string
+    {
+        return (
+            !empty($session->narrower_topics) ||
+            !empty($session->broader_topics)
+        ) ? 'advanced' : 'basic';
     }
 
     public function show($id)
@@ -145,6 +171,9 @@ class SearchSessionController extends Controller
             'data' => [
                 'id' => $session->id,
                 'query' => $session->query,
+                'type' => $this->detectType($session),
+                'narrower_topics' => $session->narrower_topics ?? [],
+                'broader_topics' => $session->broader_topics ?? [],
                 'created_at' => $session->created_at
             ]
         ]);

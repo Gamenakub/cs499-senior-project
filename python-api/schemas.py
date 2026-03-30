@@ -42,7 +42,11 @@ class SearchRequest(BaseModel):
     journal_id: Optional[str] = None
     issue_id: Optional[str] = None
 
-class SearchResult(BaseModel):
+class SearchItem(BaseModel):
     id: str
     score: float
 
+class SearchResult(BaseModel):
+    results: List[SearchItem]
+    narrower_topics: List[str]
+    broader_topics: List[str]

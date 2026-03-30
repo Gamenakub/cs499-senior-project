@@ -17,7 +17,7 @@ from processors.search_advance import search_advance
 app = FastAPI()
 
 PROMPT = Path("summarize_prompt.txt").read_text(encoding="utf-8")
-EXTRACT_PROMPT = Path("extract_prompt.txt").read_text(encoding="utf-8")
+EXTRACT_PROMPT = Path("prompts/extract_prompt.txt").read_text(encoding="utf-8")
 
 KEY_MANAGER = GeminiKeyManager(
     api_keys=os.getenv("API_KEYS").split(",")
@@ -113,28 +113,40 @@ def save_to_graph(articles: List[Article]):
         "status": "graph_persist_completed",
     }
 
-@app.post("/search", response_model=List[SearchResult])
+@app.post("/search", response_model=SearchResult)
 def search(req: SearchRequest):
 
-    results = semantic_search(req.query, req.k)
+    data = semantic_search(req.query, req.k)
 
-    return [
-        {
-            "id": article["article_id"],
-            "score": float(score)
-        }
-        for score, article in results
-    ]
+    results = data["results"]
 
-@app.post("/search-advance", response_model=List[SearchResult])
+    return {
+        "results": [
+            {
+                "id": article["article_id"],
+                "score": float(score)
+            }
+            for score, article in results
+        ],
+        "narrower_topics": data["narrower_topics"],
+        "broader_topics": data["broader_topics"]
+    }
+
+@app.post("/search-advance", response_model=SearchResult)
 def search_advance_api(req: SearchRequest):
 
-    results = search_advance(req.dict())
+    data = semantic_search(req.query, req.k)
 
-    return [
-        {
-            "id": article["article_id"],
-            "score": float(score)
-        }
-        for score, article in results
-    ]
+    results = data["results"]
+
+    return {
+        "results": [
+            {
+                "id": article["article_id"],
+                "score": float(score)
+            }
+            for score, article in results
+        ],
+        "narrower_topics": data["narrower_topics"],
+        "broader_topics": data["broader_topics"]
+    }

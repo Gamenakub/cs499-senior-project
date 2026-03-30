@@ -17,7 +17,6 @@ def filter_articles(params):
     OPTIONAL MATCH (j:Journal)-[:hasIssue]->(i)
     """
 
-    # ✅ IMPORTANT: ใช้ MATCH (ไม่ใช่ OPTIONAL) เมื่อมี filter author
     if params.get("authors"):
         query += """
         MATCH (a)<-[:writes]-(au:Author)
@@ -49,7 +48,6 @@ def filter_articles(params):
         query += " AND i.id = $issue_id"
         cypher_params["issue_id"] = params["issue_id"]
 
-    # ✅ FIX: filter author แบบไม่หลุด
     if params.get("authors"):
         query += """
         AND ANY(x IN $authors

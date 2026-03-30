@@ -37,31 +37,36 @@ class ArticleRepository
 
     public function findById($id)
     {
-        return $this->client->run('
-            MATCH (a:Article {article_id: $id})
+        $result = $this->client->run('
+        MATCH (a:Article {article_id: $id})
 
-            OPTIONAL MATCH (a)<-[r:writes]-(au:Author)
-            OPTIONAL MATCH (i:Issue)-[:containsArticle]->(a)
-            OPTIONAL MATCH (j:Journal)-[:hasIssue]->(i)
+        OPTIONAL MATCH (a)<-[r:writes]-(au:Author)
+        OPTIONAL MATCH (i:Issue)-[:containsArticle]->(a)
+        OPTIONAL MATCH (j:Journal)-[:hasIssue]->(i)
 
-            RETURN a,
-            i.id AS issue_id,
-            i.name_th AS issue_name_th,
-            i.name_en AS issue_name_en,
+        RETURN a,
+        i.id AS issue_id,
+        i.name_th AS issue_name_th,
+        i.name_en AS issue_name_en,
 
-            j.id AS journal_id,
-            j.name_th AS journal_name_th,
-            j.name_en AS journal_name_en,
+        j.id AS journal_id,
+        j.name_th AS journal_name_th,
+        j.name_en AS journal_name_en,
 
-            collect({
-                id: au.id,
-                name: au.name,
-                language: au.language,
-                order: r.order
-            }) as authors
-        ', ['id' => $id])->first();
+        collect({
+            id: au.id,
+            name: au.name,
+            language: au.language,
+            order: r.order
+        }) as authors
+    ', ['id' => $id]);
+
+        if ($result->count() === 0) {
+            return null;
+        }
+
+        return $result->first();
     }
-
     public function getAll($limit)
     {
         return $this->client->run('
