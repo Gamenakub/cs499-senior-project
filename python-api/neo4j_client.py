@@ -139,10 +139,15 @@ class Neo4jClient:
         query = """
         MATCH (root:Topic)
         WHERE toLower(root.rdfs__label) = toLower($label)
+
         MATCH (root)-[:superTopicOf*0..]->(desc:Topic)
         MATCH (desc)-[:topicOf]->(a:Article)
 
         OPTIONAL MATCH (i:Issue)-[:containsArticle]->(a)
+        OPTIONAL MATCH (j:Journal)-[:hasIssue]->(i)
+        OPTIONAL MATCH (a)<-[:writes]-(au:Author)
+
+        WITH a, i, j, collect(au.name) AS authors
 
         WHERE a.status = "include"
 
@@ -150,13 +155,16 @@ class Neo4jClient:
             elementId(a) AS id,
             a.article_id AS article_id,
             i.id AS issue_id,
+            j.id AS journal_id,
+            a.published_at AS published_at,
             a.title_en AS title_en,
             a.title_th AS title_th,
             a.abstract_en AS abstract_en,
             a.abstract_th AS abstract_th,
             a.keywords AS keywords,
             a.embedding AS embedding,
-            a.article_url AS article_url
+            a.article_url AS article_url,
+            authors
         """
 
         with self.driver.session() as session:
