@@ -45,10 +45,11 @@ class ArticleController extends Controller
 
     public function toggle(string $id, ArticleService $service)
     {
-        $service->toggleStatus($id);
+        $status = $service->toggleStatus($id);
 
         return response()->json([
-            'message' => 'status updated'
+            'message' => 'status updated',
+            'status' => $status
         ]);
     }
 

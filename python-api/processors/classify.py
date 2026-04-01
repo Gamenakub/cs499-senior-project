@@ -1,13 +1,13 @@
 import json
 from typing import List
-from schemas import SummarizedArticle, ClassificationResult
+from schemas import Article, ClassificationResult
 from gemini_client import GeminiKeyManager, safe_generate, clean_json_output
 
 CHUNK_SIZE = 5
 
 
 def classify_articles(
-    articles: List[SummarizedArticle],
+    articles: List[Article],
     prompt_template: str,
     key_manager: GeminiKeyManager,
 ) -> List[ClassificationResult]:
@@ -24,8 +24,9 @@ def classify_articles(
         payload = json.dumps(
             [
                 {
-                    "title": a.title,
-                    "abstract": a.description,
+                    "article_id": a.article_id,
+                    "title": a.title_en or a.title_th,
+                    "abstract": a.abstract_en or a.abstract_th,
                     "keywords": a.subject,
                 }
                 for a in batch
@@ -50,10 +51,10 @@ def classify_articles(
                 relevant = str(r).strip().lower() == "yes"
 
                 results.append(
-                    ClassificationResult(
-                        article_url=batch[i].article_url,
-                        relevant=relevant,
-                    )
+                    {
+                        "article_id": batch[j].article_id,
+                        "relevant": str(r).strip().lower() == "yes"
+                    }
                 )
 
         except Exception:

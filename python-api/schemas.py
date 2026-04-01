@@ -5,32 +5,34 @@ from pydantic import BaseModel
 from typing import List, Optional, Dict
 
 class Article(BaseModel):
-    id: Optional[str] = None
-    article_id: Optional[str] = None
-    issueId: Optional[str] = None
-
-    title: Dict[str, Optional[str]]
-    abstract: Dict[str, Optional[str]]
-
-    authors: List[dict] = []
-    keywords: List[str] = []
-
-    doi: Optional[str] = None
-    article_url: Optional[str] = None
-
-    status: Optional[str] = None
+    article_id: str = None
+    title_en: Optional[str] = None
+    title_th: Optional[str] = None
+    abstract_en: Optional[str] = None
+    abstract_th: Optional[str] = None
+    authors_en: List[str] = []
+    authors_th: List[str] = []
     published_at: Optional[str] = None
-    paper_url: Optional[str] = None
-    sync_status: Optional[str] = None
+    subject: List[str] = []
+    doi: Optional[str] = None
+    journal_en: Optional[str] = None
+    journal_th: Optional[str] = None
+    issue_en: Optional[str] = None
+    issue_th: Optional[str] = None
+    issn: Optional[str] = None
+    article_url: Optional[str] = None
+    full_paper_url: Optional[str] = None
+    status: Optional[bool] = None
+
+
+class ClassificationResult(BaseModel):
+    article_id: str
+    relevant: bool
 
 class SummarizedArticle(BaseModel):
     title: str
     description: str
     subject: List[str]
-
-class ClassificationResult(BaseModel):
-    title: str
-    relevant: bool
 
 class SearchRequest(BaseModel):
     query: Optional[str] = None

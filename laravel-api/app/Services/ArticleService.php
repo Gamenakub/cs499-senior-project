@@ -41,12 +41,15 @@ class ArticleService
 
     public function create($data)
     {
-        $mapped = ArticleMapper::map($data);
-        $mapped['article_id'] = (string) Str::uuid();
+        $data['article_id'] = (string) Str::uuid();
 
-        $this->repo->upsert($mapped);
+        $id = $data['article_id'];
 
-        return $mapped['article_id'];
+        $this->repo->upsert($data);
+
+        $check = $this->repo->findById($id);
+
+        return $data['article_id'];
     }
 
     public function find($id)
@@ -80,12 +83,17 @@ class ArticleService
 
     public function toggleStatus($id)
     {
-        $this->repo->toggleStatus($id);
+        return $this->repo->toggleStatus($id);
     }
 
     public function delete($id)
     {
         $this->repo->delete($id);
+    }
+
+    public function updateSyncStatus($id, $status)
+    {
+        $this->repo->updateSyncStatusById($id, $status);
     }
 
     public function saveImported()

@@ -16,66 +16,54 @@ class ArticleMapper
             if (!isset($grouped[$order])) {
                 $grouped[$order] = [
                     'id' => $a['id'],
-                    'name' => [
-                        'en' => null,
-                        'th' => null,
-                    ],
+                    'name_en' => null,
+                    'name_th' => null,
                     'order' => $order,
                 ];
             }
 
             if ($a['language'] === 'en') {
-                $grouped[$order]['name']['en'] = $a['name'];
+                $grouped[$order]['name_en'] = $a['name'];
             } else {
-                $grouped[$order]['name']['th'] = $a['name'];
+                $grouped[$order]['name_th'] = $a['name'];
             }
         }
 
         ksort($grouped);
-
         $authors = array_values($grouped);
 
         return [
-            'journal' => isset($article['journal']) ? [
-                'id' => $article['journal']['id'] ?? null,
-                'name' => [
-                    'th' => $article['journal']['name_th'] ?? null,
-                    'en' => $article['journal']['name_en'] ?? null,
-                ],
-            ] : null,
+            // 🔹 flatten journal
+            'journal_id' => $article['journal']['id'] ?? null,
+            'journal_name_th' => $article['journal']['name_th'] ?? null,
+            'journal_name_en' => $article['journal']['name_en'] ?? null,
 
-            'issue' => isset($article['issue']) ? [
-                'id' => $article['issue']['id'] ?? null,
-                'name' => [
-                    'th' => $article['issue']['name_th'] ?? null,
-                    'en' => $article['issue']['name_en'] ?? null,
-                ],
-            ] : null,
+            'issue_id' => $article['issue']['id'] ?? null,
+            'issue_name_th' => $article['issue']['name_th'] ?? null,
+            'issue_name_en' => $article['issue']['name_en'] ?? null,
 
-            'id' => $article['article_id'] ?? null,
-            'issueId' => $article['issue_id'] ?? null,
+            'article_id' => $article['article_id'] ?? $article['id'] ?? null,
 
-            'title' => [
-                'en' => $article['title_en'] ?? null,
-                'th' => $article['title_th'] ?? null,
-            ],
+            'title_en' => $article['title_en'] ?? ($article['title']['en'] ?? null),
+            'title_th' => $article['title_th'] ?? ($article['title']['th'] ?? null),
 
-            'abstract' => [
-                'en' => $article['abstract_en'] ?? null,
-                'th' => $article['abstract_th'] ?? null,
-            ],
+            'abstract_en' => $article['abstract_en'] ?? ($article['abstract']['en'] ?? null),
+            'abstract_th' => $article['abstract_th'] ?? ($article['abstract']['th'] ?? null),
 
-            'authors' => $authors,
+            'authors' => array_map(function ($a) {
+                return json_encode($a, JSON_UNESCAPED_UNICODE);
+            }, $authors),
 
             'keywords' => $article['keywords'] ?? [],
 
             'doi' => $article['doi'] ?? null,
             'article_url' => $article['article_url'] ?? null,
 
-            'status' => $article['status'],
+            'status' => $article['status'] ?? null,
 
             'published_at' => $article['published_at'] ?? null,
-            'paper_url' => $article['full_paper_url'] ?? null,
+            'full_paper_url' => $article['paper_url'] ?? $article['full_paper_url'] ?? null,
+
             'sync_status' => $article['sync_status'] ?? 'pending',
         ];
     }

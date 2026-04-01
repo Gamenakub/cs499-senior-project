@@ -26,25 +26,69 @@ class ArticleRepository
 
     public function upsert(array $data)
     {
+        $data = $this->flattenProperties($data);
+        try {
+            $this->client->run('
+        MERGE (a:Article {article_id: $article_id})
+        SET a += $data
+    ', [
+                'article_id' => $data['article_id'],
+                'data' => $data
+            ]);
+        } catch (\Throwable $e) {
+            logger('NEO4J ERROR', ['error' => $e->getMessage()]);
+        }
+
+    }
+
+    private function flattenProperties(array $data): array
+    {
+        $flat = [];
+
+        foreach ($data as $key => $value) {
+
+            if (is_array($value) && $this->isAssoc($value)) {
+                foreach ($value as $subKey => $subValue) {
+                    $flat[$key . '_' . $subKey] = $subValue;
+                }
+            }
+            elseif (is_array($value)) {
+                $flat[$key] = $value;
+            }
+            else {
+                $flat[$key] = $value;
+            }
+        }
+
+        return $flat;
+    }
+
+    private function isAssoc(array $arr): bool
+    {
+        return array_keys($arr) !== range(0, count($arr) - 1);
+    }
+
+    public function updateSyncStatusById($id, $status)
+    {
         $this->client->run('
-            MERGE (a:Article {article_id: $article_id})
-            SET a += $data
-        ', [
-            'article_id' => $data['article_id'],
-            'data' => $data
-        ]);
+            MATCH (a:Article {article_id: $id})
+            SET a.sync_status = $status
+        ', compact('id', 'status'));
     }
 
     public function toggleStatus($id)
     {
-        $this->client->run('
+        $result = $this->client->run('
         MATCH (a:Article {article_id: $id})
         SET a.status =
             CASE
                 WHEN a.status = "include" THEN "exclude"
                 ELSE "include"
             END
+        RETURN a.status AS status
     ', ['id' => $id]);
+
+        return $result->first()->get('status');
     }
 
     public function findById($id)
