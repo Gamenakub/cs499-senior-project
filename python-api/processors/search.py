@@ -108,7 +108,7 @@ def semantic_search(query: str, k=20, candidates=None):
         article_list = list(all_articles.values())
 
     query_embedding = bi_encoder.encode(
-        query,
+        query.lower(),
         normalize_embeddings=True
     )
 
@@ -143,7 +143,7 @@ def semantic_search(query: str, k=20, candidates=None):
     print("broader topics:", broader_topics)
 
     return {
-        "results": ranked[:k],
+        "results": ranked,
         "narrower_topics": narrower_topics,
         "broader_topics": broader_topics
     }
