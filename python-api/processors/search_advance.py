@@ -72,16 +72,25 @@ def filter_articles(params):
 
 def search_advance(req):
 
-    candidates = filter_articles(req)
+    params = req.model_dump()
+
+    candidates = filter_articles(params)
 
     if not candidates:
-        return []
+        return {
+            "results": [],
+            "narrower_topics": [],
+            "broader_topics": []
+        }
 
-    query = req.get("query")
-    print(candidates[:10])
+    query = params.get("query")
 
     if not query:
-        return [(1.0, c) for c in candidates]
+        return {
+            "results": [(1.0, c) for c in candidates],
+            "narrower_topics": [],
+            "broader_topics": []
+        }
 
     return semantic_search(
         query=query,

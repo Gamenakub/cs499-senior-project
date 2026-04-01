@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('search_sessions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->text('query');
+            $table->json('payload');
             $table->timestamps();
         });
     }

@@ -62,11 +62,18 @@ class SearchSessionController extends Controller
         $narrower = $data['narrower_topics'] ?? [];
         $broader = $data['broader_topics'] ?? [];
 
-        $queryText = $request->input('query') ?? '';
+        $payload = [
+            'query' => $request->input('query'),
+            'year_from' => $request->input('year_from'),
+            'year_to' => $request->input('year_to'),
+            'authors' => $request->input('authors', []),
+            'journal_id' => $request->input('journal_id'),
+            'issue_id' => $request->input('issue_id'),
+        ];
 
         $session = SearchSession::create([
             'user_id' => auth()->id(),
-            'query' => $queryText,
+            'payload' => $payload,
             'narrower_topics' => $narrower,
             'broader_topics' => $broader,
         ]);
@@ -83,8 +90,7 @@ class SearchSessionController extends Controller
         return response()->json([
             'data' => [
                 'id' => $session->id,
-                'query' => $session->query,
-                'type' => $isAdvanced ? 'advanced' : 'basic',
+                'payload' => $session->payload,
                 'narrower_topics' => $narrower,
                 'broader_topics' => $broader,
                 'created_at' => $session->created_at
@@ -135,8 +141,7 @@ class SearchSessionController extends Controller
         $data = collect($sessions->items())->map(function ($session) {
             return [
                 'id' => $session->id,
-                'query' => $session->query,
-                'type' => $this->detectType($session),
+                'payload' => $session->payload,
                 'narrower_topics' => $session->narrower_topics ?? [],
                 'broader_topics' => $session->broader_topics ?? [],
                 'created_at' => $session->created_at,
@@ -154,14 +159,6 @@ class SearchSessionController extends Controller
         ]);
     }
 
-    private function detectType($session): string
-    {
-        return (
-            !empty($session->narrower_topics) ||
-            !empty($session->broader_topics)
-        ) ? 'advanced' : 'basic';
-    }
-
     public function show($id)
     {
         $session = SearchSession::where('user_id', auth()->id())
@@ -170,8 +167,7 @@ class SearchSessionController extends Controller
         return response()->json([
             'data' => [
                 'id' => $session->id,
-                'query' => $session->query,
-                'type' => $this->detectType($session),
+                'payload' => $session->payload,
                 'narrower_topics' => $session->narrower_topics ?? [],
                 'broader_topics' => $session->broader_topics ?? [],
                 'created_at' => $session->created_at

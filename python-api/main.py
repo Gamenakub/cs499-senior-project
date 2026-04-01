@@ -135,7 +135,7 @@ def search(req: SearchRequest):
 @app.post("/search-advance", response_model=SearchResult)
 def search_advance_api(req: SearchRequest):
 
-    data = semantic_search(req.query, req.k)
+    data = search_advance(req)
 
     results = data["results"]
 

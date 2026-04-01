@@ -95,6 +95,8 @@ class Neo4jClient:
         OPTIONAL MATCH (child)-[:topicOf]->(a:Article)
         WITH child, COUNT(a) AS article_count
 
+        WHERE article_count >= 5
+
         ORDER BY article_count DESC
         LIMIT $limit
 
@@ -120,6 +122,8 @@ class Neo4jClient:
 
         OPTIONAL MATCH (parent)-[:topicOf]->(a:Article)
         WITH parent, COUNT(a) AS article_count
+
+        WHERE article_count >= 5
 
         ORDER BY article_count DESC
         LIMIT $limit
