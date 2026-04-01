@@ -54,14 +54,22 @@ def search_advance(req):
     params = req.model_dump()
     query = params.get("query")
 
-    result = semantic_search(query=query)
+    if query:
+        result = semantic_search(query=query)
+        ranked = result["results"]
+        filtered = apply_filters(ranked, params)
 
-    ranked = result["results"]
+        return {
+            "results": filtered,
+            "narrower_topics": result.get("narrower_topics", []),
+            "broader_topics": result.get("broader_topics", [])
+        }
 
-    filtered = apply_filters(ranked, params)
+    else:
+        articles = neo4j.filter_articles(params)
 
-    return {
-        "results": filtered,
-        "narrower_topics": result.get("narrower_topics", []),
-        "broader_topics": result.get("broader_topics", [])
-    }
+        return {
+            "results": [(1.0, a) for a in articles],
+            "narrower_topics": [],
+            "broader_topics": []
+        }

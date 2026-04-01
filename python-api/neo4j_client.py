@@ -185,3 +185,83 @@ class Neo4jClient:
 
                 if batch:
                     yield batch
+
+    def filter_articles(self, params):
+
+        cypher_params = {}
+
+        # 👉 เริ่มจาก issue เลย
+        if params.get("issue_id"):
+            query = """
+            MATCH (i:Issue {id: $issue_id})-[:containsArticle]->(a:Article)
+            OPTIONAL MATCH (j:Journal)-[:hasIssue]->(i)
+            """
+            cypher_params["issue_id"] = params["issue_id"]
+
+        elif params.get("journal_id"):
+            query = """
+            MATCH (j:Journal {id: $journal_id})-[:hasIssue]->(i:Issue)
+            MATCH (i)-[:containsArticle]->(a:Article)
+            """
+            cypher_params["journal_id"] = params["journal_id"]
+
+        else:
+            query = """
+            MATCH (a:Article)
+            OPTIONAL MATCH (i:Issue)-[:containsArticle]->(a)
+            OPTIONAL MATCH (j:Journal)-[:hasIssue]->(i)
+            """
+
+        # authors
+        if params.get("authors"):
+            query += """
+            MATCH (a)<-[:writes]-(au:Author)
+            """
+        else:
+            query += """
+            OPTIONAL MATCH (a)<-[:writes]-(au:Author)
+            """
+
+        query += """
+        WITH a, i, j, collect(au.name) AS authors
+        WHERE a.status = "include"
+        """
+
+        if params.get("year_from"):
+            query += """
+            AND date(a.published_at) >= date($year_from + "-01-01")
+            """
+            cypher_params["year_from"] = str(params["year_from"])
+
+        if params.get("year_to"):
+            query += """
+            AND date(a.published_at) <= date($year_to + "-12-31")
+            """
+            cypher_params["year_to"] = str(params["year_to"])
+
+        if params.get("authors"):
+            query += """
+            AND ANY(x IN $authors
+                WHERE ANY(a IN authors WHERE toLower(a) CONTAINS toLower(x)))
+            """
+            cypher_params["authors"] = params["authors"]
+
+        query += """
+        RETURN DISTINCT
+            elementId(a) AS id,
+            a.article_id AS article_id,
+            i.id AS issue_id,
+            j.id AS journal_id,
+            a.published_at AS published_at,
+            a.title_en AS title_en,
+            a.title_th AS title_th,
+            a.abstract_en AS abstract_en,
+            a.abstract_th AS abstract_th,
+            a.keywords AS keywords,
+            a.embedding AS embedding,
+            a.article_url AS article_url,
+            authors
+        """
+
+        with self.driver.session() as session:
+            return session.run(query, **cypher_params).data()
