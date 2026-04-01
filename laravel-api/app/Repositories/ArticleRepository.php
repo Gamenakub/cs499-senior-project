@@ -130,7 +130,7 @@ class ArticleRepository
 
         OPTIONAL MATCH (a)<-[r:writes]-(au:Author)
         OPTIONAL MATCH (i:Issue)-[:containsArticle]->(a)
-        OPTIONAL MATCH (j:Journal)-[:hasIssue]->(i)
+        OPTIONAL MATCH (i)<-[:hasIssue]-(j:Journal)
 
         WITH a,
 
@@ -197,10 +197,11 @@ class ArticleRepository
     public function getByVolume($journal, $volume)
     {
         return $this->client->run('
+        MATCH (i:Issue {id: $volume})
         MATCH (j:Journal {id: $journal})
-              -[:hasIssue]->(i:Issue {id: $volume})
-              -[:containsArticle]->(a:Article)
 
+        OPTIONAL MATCH (j)-[:hasIssue]->(i)
+        OPTIONAL MATCH (i)-[:containsArticle]->(a)
         OPTIONAL MATCH (a)<-[r:writes]-(au:Author)
 
         WITH a,
@@ -227,5 +228,7 @@ class ArticleRepository
 
         ORDER BY a.published_at DESC
     ', compact('journal', 'volume'));
+
+
     }
 }
