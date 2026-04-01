@@ -82,4 +82,12 @@ class User extends Authenticatable
 
         return route('home');
     }
+
+    public function collectedArticles()
+    {
+        return $this->belongsToMany(
+            Article::class,
+            'user_article_collections'
+        )->withTimestamps();
+    }
 }

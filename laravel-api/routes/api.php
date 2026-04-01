@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\API\SearchSessionController;
+use App\Http\Controllers\API\UserArticleCollectionController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 
@@ -83,4 +84,11 @@ Route::middleware(['auth:sanctum'])->as('api.')->group(function () {
     Route::get('/search/{id}', [SearchSessionController::class, 'show']);
     Route::get('/search/{id}/results', [SearchSessionController::class, 'getResults']);
     Route::delete('/search/{id}', [SearchSessionController::class, 'destroy']);
+
+    Route::get('/favorites', [UserArticleCollectionController::class, 'index']);
+
+    Route::post('/favorites/{articleId}', [UserArticleCollectionController::class, 'store']);
+
+    Route::delete('/favorites/{articleId}', [UserArticleCollectionController::class, 'destroy']);
+
 });
