@@ -7,51 +7,23 @@ export const load: PageServerLoad = async ({ params }) => {
 		const res = await apiClient.get(`/articles/${params.id}`);
 		const a = res.data.data;
 
-		// helper แปลง string | object -> { en, th }
-		function normalizeLang(val: any) {
-			if (!val) return { en: '', th: '' };
-			if (typeof val === 'string') return { en: val, th: '' };
-			return {
-				en: val.en ?? '',
-				th: val.th ?? ''
-			};
-		}
-
-		const article = {
-			id: a.id,
-
-			title: normalizeLang(a.title),
-			abstract: normalizeLang(a.abstract),
-
-			authors: (a.authors ?? []).map((author: any) => ({
-				name: normalizeLang(author.name),
-				order: author.order ?? 0
-			})),
-
-			keywords: Array.isArray(a.keywords) ? a.keywords : [],
-
-			doi: a.doi ?? null,
-			article_url: a.article_url ?? null,
-			published_at: a.published_at ?? null,
-			paper_url: a.paper_url ?? null
-		};
-
-		// ✅ ใช้ journal จาก API
-		const journal = {
-			id: a.journal?.id ?? null,
-			name: normalizeLang(a.journal?.name)
-		};
-
-		// ✅ ใช้ issue จาก API
-		const issue = {
-			id: a.issue?.id ?? null,
-			name: normalizeLang(a.issue?.name)
-		};
-
 		return {
-			article,
-			journal,
-			issue
+			article: {
+				id: a.article_id,
+				title: a.title,
+				abstract: a.abstract,
+
+				authors: a.authors ?? [],
+				keywords: a.keywords ?? [],
+
+				doi: a.doi,
+				article_url: a.article_url,
+				published_at: a.published_at,
+				paper_url: a.full_paper_url
+			},
+
+			journal: a.journal ?? null,
+			issue: a.issue ?? null
 		};
 
 	} catch (err) {

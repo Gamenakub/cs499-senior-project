@@ -88,8 +88,8 @@ class ArticleController extends Controller
             'journal' => [
                 'id' => $first['journal']['id'] ?? null,
                 'name' => [
-                    'th' => $first['issue']['name']['th'] ?? null,
-                    'en' => $first['issue']['name']['en'] ?? null,
+                    'th' => $first['journal']['name']['th'] ?? null,
+                    'en' => $first['journal']['name']['en'] ?? null,
                 ],
             ],
 

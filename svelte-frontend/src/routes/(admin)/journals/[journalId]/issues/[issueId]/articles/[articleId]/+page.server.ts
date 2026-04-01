@@ -1,46 +1,36 @@
+import type { PageServerLoad } from './$types';
+import apiClient from '$lib/server/api-client.server';
+import { error } from '@sveltejs/kit';
+
 export const load: PageServerLoad = async ({ params }) => {
-  try {
-    const res = await apiClient.get(`/articles/${params.articleId}`);
-    const a = res.data?.data;
+	try {
+		const res = await apiClient.get(`/articles/${params.articleId}`);
+		const a = res.data.data;
 
-    if (!a) return empty();
+		return {
+			article: {
+				id: a.article_id,
+				title: a.title,
+				abstract: a.abstract,
 
-    return {
-      article: {
-        id: a.article_id,
+				authors: a.authors ?? [],
+				keywords: a.keywords ?? [],
 
-        // ✅ บังคับให้มี en/th เสมอ
-        title: {
-          en: a.title?.en ?? '',
-          th: a.title?.th ?? ''
-        },
+				doi: a.doi,
+				article_url: a.article_url,
+				published_at: a.published_at,
+				paper_url: a.full_paper_url,
 
-        abstract: {
-          en: a.abstract?.en ?? '',
-          th: a.abstract?.th ?? ''
-        },
+				// ✅ ใส่อันนี้เข้าไป
+				status: a.status
+			},
 
-        authors: a.authors ?? [],
-        keywords: a.keywords ?? [],
-        doi: a.doi ?? '',
-        article_url: a.article_url ?? '',
-        paper_url: a.full_paper_url ?? '',
-        status: a.status ?? 'exclude'
-      },
+			journal: a.journal ?? null,
+			issue: a.issue ?? null
+		};
 
-      journal: a.journal ?? null,
-      issue: a.issue ?? null
-    };
-
-  } catch {
-    return empty();
-  }
+	} catch (err) {
+		console.error(err);
+		throw error(404, 'Article not found');
+	}
 };
-
-function empty() {
-  return {
-    article: null,
-    journal: null,
-    issue: null
-  };
-}
