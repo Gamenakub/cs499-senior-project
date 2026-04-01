@@ -41,8 +41,8 @@ Route::middleware(['auth:sanctum'])->as('api.')->group(function () {
     )->name('journal-apis.sync');
 
     Route::patch(
-        'journal-apis/{journalApi}/status',
-        [JournalApiController::class, 'updateStatus']
+        'articles/{article}/toggle',
+        [ArticleController::class, 'toggle']
     )->name('journal-apis.status');
 
     Route::get(

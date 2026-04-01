@@ -43,11 +43,13 @@ class ArticleController extends Controller
         return response()->json(['message' => 'deleted']);
     }
 
-    public function updateStatus(Request $request, string $id, ArticleService $service)
+    public function toggle(string $id, ArticleService $service)
     {
-        $service->toggleInclude($id, $request->boolean('include'));
+        $service->toggleStatus($id);
 
-        return response()->json(['message' => 'status updated']);
+        return response()->json([
+            'message' => 'status updated'
+        ]);
     }
 
     public function saveImported(ArticleService $service)

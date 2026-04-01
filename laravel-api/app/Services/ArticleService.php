@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\ArticleStatus;
 use App\Repositories\ArticleRepository;
 use App\Helpers\ArticleMapper;
 use Illuminate\Support\Str;
@@ -77,10 +78,9 @@ class ArticleService
         $this->repo->updateStatus($id, $status);
     }
 
-    public function toggleInclude($id, $include)
+    public function toggleStatus($id)
     {
-        $status = $include ? 'include' : 'exclude';
-        $this->repo->updateStatus($id, $status);
+        $this->repo->toggleStatus($id);
     }
 
     public function delete($id)

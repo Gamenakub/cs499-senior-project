@@ -30,14 +30,14 @@ class JournalRepository
             MATCH (j:Journal)
 
             OPTIONAL MATCH (j)-[:hasIssue]->(i:Issue)
-            WITH j, count(DISTINCT i) as volumes_count
+            WITH j, count(DISTINCT i) as issues_count
 
             OPTIONAL MATCH (j)-[:hasIssue]->(:Issue)-[:containsArticle]->(a:Article)
             WHERE a.sync_status = "saved"
 
-            WITH j, volumes_count, count(a) as articles_count
+            WITH j, issues_count, count(a) as articles_count
 
-            RETURN j, volumes_count, articles_count
+            RETURN j, issues_count, articles_count
             ORDER BY j.name
             SKIP $skip
             LIMIT $limit

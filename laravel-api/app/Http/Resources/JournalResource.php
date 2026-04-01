@@ -19,7 +19,7 @@ class JournalResource extends JsonResource
             'name' => $this->name,
             'issn' => $this->issn,
 
-            'issues_count' => $this->volumes_count ?? null,
+            'issues_count' => $this->issues_count ?? null,
             'articles_count' => $this->articles_count ?? null,
 
             'issues' => VolumeResource::collection(

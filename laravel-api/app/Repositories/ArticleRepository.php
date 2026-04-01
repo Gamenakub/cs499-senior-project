@@ -35,6 +35,18 @@ class ArticleRepository
         ]);
     }
 
+    public function toggleStatus($id)
+    {
+        $this->client->run('
+        MATCH (a:Article {article_id: $id})
+        SET a.status =
+            CASE
+                WHEN a.status = "include" THEN "exclude"
+                ELSE "include"
+            END
+    ', ['id' => $id]);
+    }
+
     public function findById($id)
     {
         $result = $this->client->run('
