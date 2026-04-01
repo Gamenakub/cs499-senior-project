@@ -14,18 +14,24 @@ class UserArticleCollectionController extends Controller
     {
         $user = auth()->user();
 
-        $collections = DB::table('user_article_collections')
+        $articleIds = DB::table('user_article_collections')
             ->where('user_id', $user->id)
-            ->pluck('article_id');
-        $articles = collect($collections)
-            ->map(fn($id) => $service->find($id))
-            ->filter()
-            ->values();
+            ->pluck('article_id')
+            ->toArray();
+
+        if (empty($articleIds)) {
+            return response()->json([
+                'data' => []
+            ]);
+        }
+
+        $articles = $service->findMany($articleIds);
 
         return response()->json([
             'data' => $articles
         ]);
     }
+
     public function store($articleId)
     {
         $user = auth()->user();
@@ -34,6 +40,47 @@ class UserArticleCollectionController extends Controller
 
         return response()->json([
             'message' => 'added to favorites'
+        ]);
+    }
+
+    public function isFavorite($articleId)
+    {
+        $user = auth()->user();
+
+        $exists = DB::table('user_article_collections')
+            ->where('user_id', $user->id)
+            ->where('article_id', $articleId)
+            ->exists();
+
+        return response()->json([
+            'is_favorite' => $exists
+        ]);
+    }
+
+    public function checkFavorites(Request $request)
+    {
+        $user = auth()->user();
+
+        $ids = $request->input('article_ids', []);
+
+        if (empty($ids)) {
+            return response()->json([
+                'data' => []
+            ]);
+        }
+
+        $favorites = DB::table('user_article_collections')
+            ->where('user_id', $user->id)
+            ->whereIn('article_id', $ids)
+            ->pluck('article_id')
+            ->toArray();
+
+        $result = collect($ids)->mapWithKeys(function ($id) use ($favorites) {
+            return [$id => in_array($id, $favorites)];
+        });
+
+        return response()->json([
+            'data' => $result
         ]);
     }
 

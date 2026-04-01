@@ -11,9 +11,9 @@ def extract_keywords(
 
     payload = json.dumps(
         {
-            "title": article.title,
-            "description": article.description,
-            "subject": article.subject,
+            "title": article.title_en or article.title_th,
+            "description": article.abstract_en or article.abstract_th,
+            "keywords": article.subject,
         },
         ensure_ascii=False,
         indent=2,

@@ -22,7 +22,7 @@ class Article(BaseModel):
     issn: Optional[str] = None
     article_url: Optional[str] = None
     full_paper_url: Optional[str] = None
-    status: Optional[bool] = None
+    status: Optional[str] = None
 
 
 class ClassificationResult(BaseModel):

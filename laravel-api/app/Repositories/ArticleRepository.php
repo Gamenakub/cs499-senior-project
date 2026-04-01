@@ -37,7 +37,7 @@ class ArticleRepository
 
             if (!empty($en[$i])) {
                 $authors[] = [
-                    'name' => $en[$i],
+                    'name' => $this->normalizeAuthor($en[$i]),
                     'language' => 'en',
                     'order' => $order
                 ];
@@ -45,7 +45,7 @@ class ArticleRepository
 
             if (!empty($th[$i])) {
                 $authors[] = [
-                    'name' => $th[$i],
+                    'name' => $this->normalizeAuthor($th[$i]),
                     'language' => 'th',
                     'order' => $order
                 ];
@@ -75,14 +75,24 @@ class ArticleRepository
             MERGE (j)-[:hasIssue]->(i)
             MERGE (i)-[:containsArticle]->(a)
 
-            WITH a
-            UNWIND $authors AS author
+            // ===== Authors =====
+            WITH a, $authors AS authors, $published_at AS published_at
+            UNWIND authors AS author
 
             MERGE (au:Author {name: author.name, language: author.language})
             ON CREATE SET au.id = randomUUID()
 
             MERGE (au)-[r:writes]->(a)
             SET r.order = author.order
+
+            // ===== Year =====
+            WITH a, published_at
+            WHERE published_at IS NOT NULL
+
+            WITH a, substring(published_at, 0, 4) AS year
+
+            MERGE (y:Year {value: year})
+            MERGE (y)-[:publicationYearOf]->(a)
             ', [
                 'article_id' => $data['article_id'],
                 'data' => $data,
@@ -95,12 +105,30 @@ class ArticleRepository
                 'issue_en' => $data['issue_en'] ?? null,
                 'issue_th' => $data['issue_th'] ?? null,
 
-                'authors' => $this->mapAuthors($data)
+                'authors' => $this->mapAuthors($data),
+
+                'published_at' => $data['published_at'] ?? null,
             ]);
         } catch (\Throwable $e) {
             logger('NEO4J ERROR', ['error' => $e->getMessage()]);
         }
 
+    }
+
+    private function normalizeAuthor(string $name): string
+    {
+        $name = trim($name);
+
+        if (str_contains($name, ',')) {
+            $parts = array_map('trim', explode(',', $name));
+
+            if (count($parts) === 2) {
+                [$last, $first] = $parts;
+                $name = $first . ' ' . $last;
+            }
+        }
+
+        return preg_replace('/\s+/', ' ', $name);
     }
 
     private function flattenProperties(array $data): array
@@ -185,6 +213,42 @@ class ArticleRepository
 
         return $result->first();
     }
+
+    public function findManyByIds(array $ids)
+    {
+        return $this->client->run('
+        MATCH (a:Article)
+        WHERE a.article_id IN $ids
+
+        OPTIONAL MATCH (a)<-[r:writes]-(au:Author)
+        OPTIONAL MATCH (i:Issue)-[:containsArticle]->(a)
+        OPTIONAL MATCH (j:Journal)-[:hasIssue]->(i)
+
+        WITH a,
+        i.id AS issue_id,
+        i.name_th AS issue_name_th,
+        i.name_en AS issue_name_en,
+
+        j.id AS journal_id,
+        j.name_th AS journal_name_th,
+        j.name_en AS journal_name_en,
+
+        collect({
+            id: au.id,
+            name: au.name,
+            language: au.language,
+            order: r.order
+        }) as authors
+
+        RETURN a,
+        issue_id, issue_name_th, issue_name_en,
+        journal_id, journal_name_th, journal_name_en,
+        authors
+
+        ORDER BY a.published_at DESC
+    ', ['ids' => $ids]);
+    }
+
     public function getAll($limit)
     {
         return $this->client->run('

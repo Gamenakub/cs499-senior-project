@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use App\Models\JournalApi;
 use App\Services\ArticleService;
 use Illuminate\Http\Request;
 
@@ -53,13 +54,11 @@ class ArticleController extends Controller
         ]);
     }
 
-    public function saveImported(ArticleService $service)
+    public function saveImported(JournalApi $journalApi, ArticleService $service)
     {
-        $service->saveImported();
+        $result = $service->saveImported($journalApi->id);
 
-        return response()->json([
-            'message' => 'Articles saved successfully.'
-        ]);
+        return response()->json($result);
     }
 
     public function indexByIssue($journal, $issue, ArticleService $service)

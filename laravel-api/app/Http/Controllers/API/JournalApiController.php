@@ -103,12 +103,7 @@ class JournalApiController extends Controller
                     ?? ($dcFields['identifier'][0] ?? null)
                     ?? (string) \Illuminate\Support\Str::uuid();
 
-                $articleId = $service->create($mapped);
-
-                $mapped['article_id'] = $articleId;
-
                 $records[] = $mapped;
-                $articleIds[] = $articleId;
             }
 
             $token = $listRecords->resumptionToken ?? null;
@@ -118,6 +113,20 @@ class JournalApiController extends Controller
 
         } while ($resumptionToken);
 
+        $thaiMap = $this->fetchThaiAuthorMap(
+            str_replace('index/oai', $journalApi->query_parameter . '/oai', $journalApi->endpoint),
+            $journalApi->query_parameter
+        );
+
+        $records = $this->enrichThaiAuthors($records, $thaiMap);
+        $articleIds = [];
+
+        foreach ($records as $mapped) {
+
+            $articleId = $service->create($mapped);
+
+            $articleIds[] = $articleId;
+        }
         if (empty($records)) {
             return response()->json([
                 'message' => 'no data after filtering',
@@ -179,11 +188,29 @@ class JournalApiController extends Controller
         ];
     }
 
+    private function splitAuthors(array $values): array
+    {
+        $en = [];
+        $th = [];
+
+        foreach ($values as $v) {
+            if (!$v) continue;
+
+            if ($this->isThai($v)) {
+                $th[] = trim($v);
+            } else {
+                $en[] = trim($v);
+            }
+        }
+
+        return [$en, $th];
+    }
+
     private function mapToSchema(array $dc): array
     {
         [$title_en, $title_th] = $this->splitLang($dc['title'] ?? []);
         [$abstract_en, $abstract_th] = $this->splitLang($dc['description'] ?? []);
-
+        [$authors_en, $authors_th] = $this->splitAuthors($dc['creator'] ?? []);
         return [
             'article_id' => (string) Str::uuid(),
             'status' => "exclude",
@@ -194,18 +221,95 @@ class JournalApiController extends Controller
             'abstract_th' => $abstract_th,
             'published_at' => $dc['date'][0] ?? null,
             'doi' => $this->extractDoi($dc['identifier'] ?? []),
-            'keywords' => $dc['subject'] ?? null,
+            'subject' => $dc['subject'] ?? null,
             'journal_en' => $this->parseSource($dc['source'] ?? [])['journal_en'],
             'journal_th' => $this->parseSource($dc['source'] ?? [])['journal_th'],
             'issue_en' => $this->parseSource($dc['source'] ?? [])['issue_en'],
             'issue_th' => $this->parseSource($dc['source'] ?? [])['issue_th'],
-            'authors_en' => $dc['creator'] ?? [],
-            'authors_th' => [],
+            'authors_en' => $authors_en,
+            'authors_th' => $authors_th,
             'issn' => $this->parseSource($dc['source'] ?? [])['issn'],
             'article_url' => $this->extractArticleUrl($dc['identifier'] ?? []),
             'full_paper_url' => $this->extractFullPaperUrl($dc['relation'] ?? []),
         ];
     }
+
+    private function fetchThaiAuthorMap(string $endpoint, string $set): array
+    {
+        $map = [];
+        $resumptionToken = null;
+
+        do {
+            $params = $resumptionToken
+                ? ['verb' => 'ListRecords', 'resumptionToken' => $resumptionToken]
+                : [
+                    'verb' => 'ListRecords',
+                    'metadataPrefix' => 'oai_dc',
+                    'set' => $set,
+                ];
+
+            $res = Http::timeout(120)->get($endpoint, $params);
+
+            if (!$res->successful()) break;
+
+            $xml = simplexml_load_string($this->cleanXml($res->body()), null, LIBXML_NOCDATA);
+            if (!$xml) break;
+
+            $ns = $xml->getNamespaces(true);
+            $oai = $ns[''] ?? null;
+
+            $records = $xml->children($oai)->ListRecords ?? null;
+            if (!$records) break;
+
+            foreach ($records->children($oai)->record as $record) {
+
+                $dc = $record->children($oai)->metadata
+                    ?->children('http://www.openarchives.org/OAI/2.0/oai_dc/')
+                    ->dc ?? null;
+
+                if (!$dc) continue;
+
+                $ids = array_map('strval', $dc->xpath("dc:identifier") ?: []);
+
+                $articleUrl = null;
+                foreach ($ids as $v) {
+                    if (str_contains($v, '/article/view/')) {
+                        $articleUrl = $v;
+                        break;
+                    }
+                }
+
+                if (!$articleUrl) continue;
+
+                $creators = array_map('strval', $dc->xpath("dc:creator") ?: []);
+
+                $thai = array_filter($creators, fn($c) => $this->isThai($c));
+
+                if (!empty($thai)) {
+                    $map[$articleUrl] = array_values($thai);
+                }
+            }
+
+            $token = $records->resumptionToken ?? null;
+            $resumptionToken = $token ? trim((string)$token) : null;
+
+        } while ($resumptionToken);
+
+        return $map;
+    }
+
+    public function enrichThaiAuthors(array $articles, array $map): array
+    {
+        foreach ($articles as &$a) {
+
+            if (empty($a['authors_th']) && isset($map[$a['article_url']])) {
+                $a['authors_th'] = $map[$a['article_url']];
+            }
+        }
+
+        return $articles;
+    }
+
 
     private function splitLang(array $values): array
     {

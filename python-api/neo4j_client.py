@@ -15,7 +15,7 @@ class Neo4jClient:
         query = f"""
         CALL db.index.vector.queryNodes(
             '{self.index_name}',
-            20,
+            15000,
             $embedding
         )
         YIELD node, score

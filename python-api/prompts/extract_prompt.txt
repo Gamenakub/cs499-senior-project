@@ -23,4 +23,4 @@ example output format (structure only):
 ["keyphrase 1", "keyphrase 2", "keyphrase 3", ...]
 
 input:
-{query}
+{article}

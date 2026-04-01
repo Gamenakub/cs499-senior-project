@@ -85,10 +85,19 @@ Route::middleware(['auth:sanctum'])->as('api.')->group(function () {
     Route::get('/search/{id}/results', [SearchSessionController::class, 'getResults']);
     Route::delete('/search/{id}', [SearchSessionController::class, 'destroy']);
 
-    Route::get('/favorites', [UserArticleCollectionController::class, 'index']);
-
     Route::post('/favorites/{articleId}', [UserArticleCollectionController::class, 'store']);
 
     Route::delete('/favorites/{articleId}', [UserArticleCollectionController::class, 'destroy']);
 
+    Route::get('/my-favorites', [UserArticleCollectionController::class, 'index']);
+
+    Route::get(
+        '/articles/{articleId}/is-favorite',
+        [UserArticleCollectionController::class, 'isFavorite']
+    );
+
+    Route::post(
+        '/articles/is-favorite',
+        [UserArticleCollectionController::class, 'checkFavorites']
+    );
 });

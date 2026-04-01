@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Enums\ArticleStatus;
+use App\Models\JournalApi;
 use App\Repositories\ArticleRepository;
 use App\Helpers\ArticleMapper;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 class ArticleService
@@ -76,6 +78,32 @@ class ArticleService
         return ArticleMapper::map($article);
     }
 
+    public function findMany(array $ids)
+    {
+        $results = $this->repo->findManyByIds($ids);
+
+        return collect($results)->map(function ($record) {
+
+            $article = $record->get('a')->getProperties()->toArray();
+
+            $article['authors'] = $record->get('authors')->toArray();
+
+            $article['issue'] = [
+                'id' => $record->get('issue_id'),
+                'name_th' => $record->get('issue_name_th'),
+                'name_en' => $record->get('issue_name_en'),
+            ];
+
+            $article['journal'] = [
+                'id' => $record->get('journal_id'),
+                'name_th' => $record->get('journal_name_th'),
+                'name_en' => $record->get('journal_name_en'),
+            ];
+
+            return \App\Helpers\ArticleMapper::map($article);
+        })->values();
+    }
+
     public function updateStatus($id, $status)
     {
         $this->repo->updateStatus($id, $status);
@@ -96,11 +124,39 @@ class ArticleService
         $this->repo->updateSyncStatusById($id, $status);
     }
 
-    public function saveImported()
+    public function saveImported($journalApiId)
     {
-        $this->repo->updateSyncStatus('pending', 'saved');
-    }
+        JournalApi::where('id', $journalApiId)
+            ->update(['sync_status' => 'syncing']);
 
+        $articles = $this->repo->getBySyncStatus('done');
+
+        $payload = collect($articles)->map(function ($r) {
+
+            $a = $r->get('a')->getProperties()->toArray();
+
+            return [
+                'article_id' => $a['article_id'] ?? null,
+                'title_en' => $a['title_en'] ?? null,
+                'title_th' => $a['title_th'] ?? null,
+                'abstract_en' => $a['abstract_en'] ?? null,
+                'abstract_th' => $a['abstract_th'] ?? null,
+                'keywords' => $a['keywords'] ?? [],
+                'article_url' => $a['article_url'] ?? null,
+            ];
+        })->values();
+
+        Http::timeout(0)
+            ->post(env('PYTHON_API_URL') . '/topics/analyze', [
+                'journal_api_id' => $journalApiId,
+                'articles' => $payload
+            ]);
+
+        return [
+            'message' => 'LLM processing started',
+            'journal_api_status' => 'syncing'
+        ];
+    }
     public function getBySync()
     {
         return collect($this->repo->getBySyncStatus('done'))->map(function ($r) {
