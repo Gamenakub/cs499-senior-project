@@ -103,11 +103,27 @@ class ArticleService
 
     public function getBySync()
     {
-        return collect($this->repo->getBySyncStatus('pending'))->map(
-            fn($r) => ArticleMapper::map($r->get('a')->getProperties()->toArray())
-        );
-    }
+        return collect($this->repo->getBySyncStatus('done'))->map(function ($r) {
 
+            $article = $r->get('a')->getProperties()->toArray();
+
+            $article['authors'] = $r->get('authors')->toArray();
+
+            $article['issue'] = [
+                'id' => $r->get('issue_id'),
+                'name_th' => $r->get('issue_name_th'),
+                'name_en' => $r->get('issue_name_en'),
+            ];
+
+            $article['journal'] = [
+                'id' => $r->get('journal_id'),
+                'name_th' => $r->get('journal_name_th'),
+                'name_en' => $r->get('journal_name_en'),
+            ];
+
+            return ArticleMapper::map($article);
+        });
+    }
     public function getByIssue($journal, $issue)
     {
         return collect($this->repo->getByVolume($journal, $issue))->map(function ($r) {

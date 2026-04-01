@@ -186,7 +186,7 @@ class JournalApiController extends Controller
 
         return [
             'article_id' => (string) Str::uuid(),
-            'status' => null,
+            'status' => "exclude",
             'sync_status' => 'syncing',
             'title_en' => $title_en,
             'title_th' => $title_th,
@@ -194,10 +194,13 @@ class JournalApiController extends Controller
             'abstract_th' => $abstract_th,
             'published_at' => $dc['date'][0] ?? null,
             'doi' => $this->extractDoi($dc['identifier'] ?? []),
+            'keywords' => $dc['subject'] ?? null,
             'journal_en' => $this->parseSource($dc['source'] ?? [])['journal_en'],
             'journal_th' => $this->parseSource($dc['source'] ?? [])['journal_th'],
             'issue_en' => $this->parseSource($dc['source'] ?? [])['issue_en'],
             'issue_th' => $this->parseSource($dc['source'] ?? [])['issue_th'],
+            'authors_en' => $dc['creator'] ?? [],
+            'authors_th' => [],
             'issn' => $this->parseSource($dc['source'] ?? [])['issn'],
             'article_url' => $this->extractArticleUrl($dc['identifier'] ?? []),
             'full_paper_url' => $this->extractFullPaperUrl($dc['relation'] ?? []),
