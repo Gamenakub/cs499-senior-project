@@ -121,20 +121,20 @@
 		<div class="grid grid-cols-[180px_1fr] gap-y-2">
 			<div class="text-gray-500">Journal</div>
 			<div>
-				{journal?.name_en || '-'}
-				{#if journal?.name_th}
-					<div>{journal.name_th}</div>
+				{journal?.name?.en}
+				{#if journal?.name?.th}
+					<div>{journal.name.th}</div>
 				{/if}
-			</div>
+				</div>
 		</div>
 
 		<!-- Issue -->
 		<div class="grid grid-cols-[180px_1fr] gap-y-2">
 			<div class="text-gray-500">Issue</div>
 			<div>
-				{issue?.issue_en || '-'}
-				{#if issue?.issue_th}
-					<div>{issue.issue_th}</div>
+				{issue?.name?.en || '-'}
+				{#if issue?.name?.th}
+					<div>{issue.name.th}</div>
 				{/if}
 			</div>
 		</div>

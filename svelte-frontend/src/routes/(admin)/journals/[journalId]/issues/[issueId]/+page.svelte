@@ -68,7 +68,7 @@
           <!-- Title -->
           <td class="px-6 py-4 align-top text-left">
             <a
-              href={`/journals/${journal.id}/issues/${id}/articles/${article.id}`}
+              href={`/journals/${journal.id}/issues/${id}/articles/${article.article_id}`}
               class="font-semibold text-sm text-gray-900 hover:underline block"
             >
               <div>

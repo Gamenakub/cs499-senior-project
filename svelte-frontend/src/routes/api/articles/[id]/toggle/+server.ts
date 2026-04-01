@@ -4,5 +4,6 @@ import apiClient from '$lib/server/api-client.server';
 export async function PATCH({ params }) {
 	const res = await apiClient.patch(`/articles/${params.id}/toggle`);
 
-	return json(res.data?.message ?? []);
+	// ✅ ส่งทั้งก้อนกลับไป
+	return json(res.data);
 }

@@ -2,22 +2,15 @@
 	import Breadcrumb from '$lib/components/Breadcrumb.svelte';
 
 	let { data } = $props();
-
-	const article = data?.article ?? null;
-	const journal = data?.journal ?? null;
-	const issue = data?.issue ?? null;
+	const { article, journal, issue } = data;
 
 	let loading = false;
 	let currentStatus = $state(article?.status ?? 'exclude');
 
 	async function toggleStatus() {
-		if (!article?.id) return;
+		if (!article?.id || loading) return;
 
 		loading = true;
-		const prevStatus = currentStatus;
-
-		currentStatus =
-			currentStatus === 'include' ? 'exclude' : 'include';
 
 		try {
 			const res = await fetch(
@@ -27,10 +20,13 @@
 
 			if (!res.ok) throw new Error('Failed to update status');
 
-			await res.json();
+			const data = await res.json();
+
+			// ✅ ใช้ค่าจริงจาก backend
+			currentStatus = data.status;
+
 		} catch (err) {
 			console.error(err);
-			currentStatus = prevStatus;
 		} finally {
 			loading = false;
 		}
@@ -118,8 +114,8 @@
 			<div class="grid grid-cols-[180px_1fr] gap-y-2">
 				<div class="text-gray-500">Title</div>
 				<div>
-					{article?.title?.en || article?.title?.th || '-'}
-					{#if article?.title?.en && article?.title?.th}
+					{article.title.en || article.title.th || '-'}
+					{#if article.title.en && article.title.th}
 						<div>{article.title.th}</div>
 					{/if}
 				</div>
@@ -129,11 +125,15 @@
 			<div class="grid grid-cols-[180px_1fr] gap-y-2">
 				<div class="text-gray-500">Authors</div>
 				<div>
-					{#if article?.authors?.length}
+					{#if article.authors?.length}
 						<div class="flex flex-wrap gap-2">
 							{#each article.authors.sort((a,b)=>a.order-b.order) as author}
 								<span class="inline-block text-xs font-medium px-3 py-1 rounded-full bg-gray-100 text-gray-700">
-									{author?.name?.en || author?.name?.th || '-'}
+									{#if author.name.en && author.name.th}
+										{author.name.en} | {author.name.th}
+									{:else}
+										{author.name.en || author.name.th}
+									{/if}
 								</span>
 							{/each}
 						</div>
@@ -147,7 +147,7 @@
 			<div class="grid grid-cols-[180px_1fr] gap-y-2">
 				<div class="text-gray-500">Abstract</div>
 				<div class="bg-gray-50 border border-gray-200 rounded-md p-4 space-y-4 whitespace-pre-line">
-					{#if article?.abstract?.en || article?.abstract?.th}
+					{#if article.abstract.en || article.abstract.th}
 						{#if article.abstract.en}
 							<div>{article.abstract.en}</div>
 						{/if}
@@ -164,7 +164,7 @@
 			<div class="grid grid-cols-[180px_1fr] gap-y-2">
 				<div class="text-gray-500">Keywords</div>
 				<div>
-					{#if article?.keywords?.length}
+					{#if article.keywords?.length}
 						<div class="flex flex-wrap gap-2">
 							{#each article.keywords as keyword}
 								<span class="inline-block text-xs font-medium px-3 py-1 rounded-full bg-gray-100 text-gray-700">
@@ -181,14 +181,14 @@
 			<!-- DOI -->
 			<div class="grid grid-cols-[180px_1fr] gap-y-2">
 				<div class="text-gray-500">DOI</div>
-				<div>{article?.doi || '-'}</div>
+				<div>{article.doi || '-'}</div>
 			</div>
 
 			<!-- Article URL -->
 			<div class="grid grid-cols-[180px_1fr] gap-y-2">
 				<div class="text-gray-500">Article URL</div>
 				<div>
-					{#if article?.article_url}
+					{#if article.article_url}
 						<a
 							href={article.article_url}
 							target="_blank"
@@ -206,7 +206,10 @@
 			<div class="grid grid-cols-[180px_1fr] gap-y-2">
 				<div class="text-gray-500">Journal</div>
 				<div>
-					{journal?.name?.en || journal?.name?.th || '-'}
+					{journal.name.en || journal.name.th || '-'}
+					{#if journal.name.en && journal.name.th}
+						<div>{journal.name.th}</div>
+					{/if}
 				</div>
 			</div>
 
@@ -214,7 +217,10 @@
 			<div class="grid grid-cols-[180px_1fr] gap-y-2">
 				<div class="text-gray-500">Issue</div>
 				<div>
-					{issue?.name?.en || issue?.name?.th || '-'}
+					{issue.name.en || issue.name.th || '-'}
+					{#if issue.name.en && issue.name.th}
+						<div>{issue.name.th}</div>
+					{/if}
 				</div>
 			</div>
 
