@@ -100,9 +100,9 @@ class ArticleService
         );
     }
 
-    public function getByVolume($journal, $volume)
+    public function getByIssue($journal, $issue)
     {
-        return collect($this->repo->getByVolume($journal, $volume))->map(function ($r) {
+        return collect($this->repo->getByVolume($journal, $issue))->map(function ($r) {
             $article = $r->get('a')->getProperties()->toArray();
 
             $article['authors'] = $r->get('authors')->toArray();

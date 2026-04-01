@@ -57,7 +57,7 @@ class JournalRepository
         ')->first();
     }
 
-    public function findWithVolumes($journalId)
+    public function findWithIssues($journalId)
     {
         return $this->client->run('
         MATCH (j:Journal {id: $id})
@@ -75,7 +75,7 @@ class JournalRepository
             name_th: i.name_th,
             name_en: i.name_en,
             articles_count: articles_count
-        }) as volumes
+        }) as issues
     ', ['id' => $journalId])->first();
     }
 }

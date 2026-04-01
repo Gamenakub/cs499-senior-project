@@ -24,7 +24,7 @@ class JournalService
         $journals = collect($records)->map(function ($r) {
             $j = $r->get('j')->getProperties()->toArray();
 
-            $j['volumes_count'] = $r->get('volumes_count');
+            $j['issues_count'] = $r->get('issues_count');
             $j['articles_count'] = $r->get('articles_count');
 
             return JournalMapper::map($j);
@@ -43,7 +43,7 @@ class JournalService
 
     public function find($id)
     {
-        $record = $this->repo->findWithVolumes($id);
+        $record = $this->repo->findWithIssues($id);
 
         if (!$record) return null;
 
@@ -51,7 +51,7 @@ class JournalService
 
         $journal = JournalMapper::map($j);
 
-        $journal['volumes'] = collect($record->get('volumes')->toArray())
+        $journal['issues'] = collect($record->get('issues')->toArray())
             ->map(fn($v) => IssueMapper::map($v->toArray()))
             ->values();
 

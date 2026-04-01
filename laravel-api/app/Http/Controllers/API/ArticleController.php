@@ -59,10 +59,28 @@ class ArticleController extends Controller
         ]);
     }
 
-    public function indexByVolume($journal, $volume, ArticleService $service)
+    public function indexByIssue($journal, $issue, ArticleService $service)
     {
+        $articles = collect($service->getByIssue($journal, $issue));
+
+        $first = $articles->first();
+
+        if (!$first) {
+            return response()->json([
+                'id' => null,
+                'name' => null,
+                'journal' => null,
+                'articles' => []
+            ]);
+        }
+
         return response()->json([
-            'data' => $service->getByVolume($journal, $volume)
+            'id' => $first['issue']['id'] ?? null,
+            'name' => $first['issue']['name'] ?? null,
+            'journal' => $first['journal'] ?? null,
+            'articles' => $articles->map(function ($article) {
+                return collect($article)->except(['journal', 'issue']);
+            })->values()
         ]);
     }
 

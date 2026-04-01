@@ -65,12 +65,12 @@ Route::middleware(['auth:sanctum'])->as('api.')->group(function () {
         [ArticleController::class, 'saveImported']
     )->name('articles.save');
 
-    Route::prefix('journals/{journal}/volumes/{volume}')
+    Route::prefix('journals/{journal}/issues/{issue}')
         ->group(function () {
 
             Route::get(
                 'articles',
-                [ArticleController::class, 'indexByVolume']
+                [ArticleController::class, 'indexByIssue']
             )->name('articles.index');
 
             Route::apiResource('articles', ArticleController::class)
