@@ -16,16 +16,18 @@ class ArticleMapper
             if (!isset($grouped[$order])) {
                 $grouped[$order] = [
                     'id' => $a['id'],
-                    'name_en' => null,
-                    'name_th' => null,
+                    'name' => [
+                        'en' => null,
+                        'th' => null,
+                    ],
                     'order' => $order,
                 ];
             }
 
             if ($a['language'] === 'en') {
-                $grouped[$order]['name_en'] = $a['name'];
+                $grouped[$order]['name']['en'] = $a['name'];
             } else {
-                $grouped[$order]['name_th'] = $a['name'];
+                $grouped[$order]['name']['th'] = $a['name'];
             }
         }
 
@@ -33,26 +35,36 @@ class ArticleMapper
         $authors = array_values($grouped);
 
         return [
-            // 🔹 flatten journal
-            'journal_id' => $article['journal']['id'] ?? null,
-            'journal_name_th' => $article['journal']['name_th'] ?? null,
-            'journal_name_en' => $article['journal']['name_en'] ?? null,
+            // 🔹 journal (encapsulate)
+            'journal' => [
+                'id' => $article['journal']['id'] ?? null,
+                'name' => [
+                    'th' => $article['journal']['name_th'] ?? null,
+                    'en' => $article['journal']['name_en'] ?? null,
+                ],
+            ],
 
-            'issue_id' => $article['issue']['id'] ?? null,
-            'issue_name_th' => $article['issue']['name_th'] ?? null,
-            'issue_name_en' => $article['issue']['name_en'] ?? null,
+            'issue' => [
+                'id' => $article['issue']['id'] ?? null,
+                'name' => [
+                    'th' => $article['issue']['name_th'] ?? null,
+                    'en' => $article['issue']['name_en'] ?? null,
+                ],
+            ],
 
             'article_id' => $article['article_id'] ?? $article['id'] ?? null,
 
-            'title_en' => $article['title_en'] ?? ($article['title']['en'] ?? null),
-            'title_th' => $article['title_th'] ?? ($article['title']['th'] ?? null),
+            'title' => [
+                'en' => $article['title_en'] ?? ($article['title']['en'] ?? null),
+                'th' => $article['title_th'] ?? ($article['title']['th'] ?? null),
+            ],
 
-            'abstract_en' => $article['abstract_en'] ?? ($article['abstract']['en'] ?? null),
-            'abstract_th' => $article['abstract_th'] ?? ($article['abstract']['th'] ?? null),
+            'abstract' => [
+                'en' => $article['abstract_en'] ?? ($article['abstract']['en'] ?? null),
+                'th' => $article['abstract_th'] ?? ($article['abstract']['th'] ?? null),
+            ],
 
-            'authors' => array_map(function ($a) {
-                return json_encode($a, JSON_UNESCAPED_UNICODE);
-            }, $authors),
+            'authors' => $authors,
 
             'keywords' => $article['keywords'] ?? [],
 

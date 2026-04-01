@@ -33,21 +33,18 @@
 		selectedIssue)
 	);
 
-	// ✅ FIX 2: sync ทุก state กลับจาก form/data response
-	$effect(() => {
-		searchQuery = query;
-	});
 
 	$effect(() => {
 		const source = form ?? data;
 
-		authors = source?.authors ?? [];
-
-		yearFrom = source?.year_from?.toString() ?? '';
-		yearTo = source?.year_to?.toString() ?? '';
+		searchQuery = source?.query ?? '';;
+		authors = source?.authors ?? '';
 
 		selectedJournal = source?.journalId ?? '';
 		selectedIssue = source?.issueId ?? '';
+
+		yearFrom = source?.yearFrom ?? '';
+		yearTo = source?.yearTo ?? '';
 	});
 
 	// ✅ FIX 3: load issues ถ้า selectedJournal มีค่าหลัง sync

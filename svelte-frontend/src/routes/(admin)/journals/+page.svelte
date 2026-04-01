@@ -1,12 +1,6 @@
 <script lang="ts">
-  export let data;
-  const { journals } = data;
-
-  let stats = {
-    total: 120,
-    included: 80,
-    excluded: 40
-  };
+  let { data } = $props();
+  const { journals, stats } = data;
 </script>
 
 <header class="flex items-center justify-between mb-6">
@@ -62,15 +56,6 @@
         <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase">
           Journal
         </th>
-        <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase">
-          ISSN
-        </th>
-        <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase">
-          Created
-        </th>
-        <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase">
-          Updated
-        </th>
       </tr>
     </thead>
 
@@ -78,31 +63,17 @@
       {#each journals as journal}
         <tr class="hover:bg-gray-50">
 
-          <!-- 2 ภาษา -->
           <td class="px-6 py-4">
             <a
-              href={`/journals/${journal.issn}`}
+              href={`/journals/${journal.id}`}
               class="font-semibold text-sm text-gray-900 hover:underline block"
             >
-              <div>{journal.name_en}</div>
+              <div>{journal.name.en ?? journal.name.th}</div>
               <div class="text-xs text-gray-500 mt-1">
-                {journal.name_th}
+                {journal.name.en ? journal.name.th : ''}
               </div>
             </a>
           </td>
-
-          <td class="px-6 py-4 text-sm text-gray-700">
-            {journal.issn}
-          </td>
-
-          <td class="px-6 py-4 text-sm text-gray-700">
-            {journal.created_at}
-          </td>
-
-          <td class="px-6 py-4 text-sm text-gray-700">
-            {journal.updated_at}
-          </td>
-
         </tr>
       {/each}
 

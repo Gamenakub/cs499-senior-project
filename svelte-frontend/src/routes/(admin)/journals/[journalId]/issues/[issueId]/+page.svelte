@@ -2,7 +2,8 @@
   import Breadcrumb from '$lib/components/Breadcrumb.svelte';
 
   export let data;
-  const { journal, issue, articles } = data;
+
+  const { journal, name, articles, id } = data;
 
   function joinLang(obj: { en?: string; th?: string }) {
     if (obj?.en && obj?.th) return `${obj.en} ${obj.th}`;
@@ -14,8 +15,8 @@
 <Breadcrumb
   items={[
     { label: 'Journal Library', href: '/journals' },
-    { label: journal.name_en, href: `/journals/${journal.issn}` },
-    { label: issue.issue_en }
+    { label: journal.name.en ?? journal.name.th, href: `/journals/${journal.id}` },
+    { label: name.en ?? name.th}
   ]}
 />
 
@@ -24,21 +25,12 @@
 
   <!-- Issue Title -->
   <div class="text-xl font-semibold text-gray-900">
-    {issue.issue_en}
+    {name.en ?? name.th }
   </div>
-
-  {#if issue.issue_th}
     <div class="text-xl font-semibold text-gray-900">
-      {issue.issue_th}
+      {name.en ? name.th : ''}
     </div>
-  {/if}
 
-  <!-- Published -->
-  {#if issue.published_at}
-    <div class="text-sm text-gray-500 mt-2">
-      Published: {issue.published_at}
-    </div>
-  {/if}
 </div>
 
 <!-- Articles Table -->
@@ -74,16 +66,16 @@
         <tr class="hover:bg-gray-50">
 
           <!-- Title -->
-          <td class="px-6 py-4">
+          <td class="px-6 py-4 align-top text-left">
             <a
-              href={`/journals/${journal.issn}/issues/${issue.id}/articles/${article.id}`}
+              href={`/journals/${journal.id}/issues/${id}/articles/${article.id}`}
               class="font-semibold text-sm text-gray-900 hover:underline block"
             >
               <div>
-                {article.title.en || article.title.th}
+                {article.title?.en || article.title?.th}
               </div>
 
-              {#if article.title.en && article.title.th}
+              {#if article.title?.en && article.title?.th}
                 <div class="text-xs text-gray-500 mt-1">
                   {article.title.th}
                 </div>
@@ -92,15 +84,15 @@
           </td>
 
           <!-- Authors -->
-          <td class="px-6 py-4">
+          <td class="px-6 py-4 align-top text-left">
             {#if article.authors?.length}
               <div class="flex flex-wrap gap-2">
-                {#each article.authors.sort((a,b)=>a.order-b.order) as author}
+                {#each [...article.authors].sort((a,b)=>a.order-b.order) as author}
                   <span
                     class="inline-block text-xs font-medium px-3 py-1 rounded-full bg-gray-100 text-gray-700"
                   >
-                    {author.name.en}
-                    {#if author.name.th}
+                    {author.name?.en}
+                    {#if author.name?.th}
                       {' / '}{author.name.th}
                     {/if}
                   </span>
@@ -112,7 +104,7 @@
           </td>
 
           <!-- Keywords -->
-          <td class="px-6 py-4">
+          <td class="px-6 py-4 align-top text-left">
             {#if article.keywords?.length}
               <div class="flex flex-wrap gap-2">
                 {#each article.keywords as keyword}
@@ -131,14 +123,14 @@
           <td class="px-6 py-4">
             <span
               class={`inline-block text-xs font-medium px-3 py-1 rounded-full ${
-                article.status === 'included'
+                article.status === 'include'
                   ? 'bg-green-100 text-green-700'
                   : 'bg-red-100 text-red-700'
               }`}
             >
-              {article.status === 'included'
-                ? 'Included'
-                : 'Excluded'}
+              {article.status === 'include'
+                ? 'include'
+                : 'exclude'}
             </span>
           </td>
 
