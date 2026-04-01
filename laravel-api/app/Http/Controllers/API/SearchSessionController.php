@@ -78,14 +78,20 @@ class SearchSessionController extends Controller
             'broader_topics' => $broader,
         ]);
 
+        $data = [];
+
         foreach ($results as $i => $r) {
-            SearchResult::create([
+            $data[] = [
                 'search_session_id' => $session->id,
                 'article_id' => $r['id'],
                 'score' => $r['score'],
-                'rank' => $i + 1
-            ]);
+                'rank' => $i + 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
         }
+
+        SearchResult::insert($data);
 
         return response()->json([
             'data' => [
