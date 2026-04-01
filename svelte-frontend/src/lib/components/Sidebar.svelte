@@ -26,8 +26,8 @@
   <!-- Header -->
   <div class="flex items-center justify-between p-4">
     <div class="text-xl font-bold text-blue-700 leading-tight">
-      ComSci <br />
-      Research AI
+      TCI ComSci <br />
+      Article Search
     </div>
 
     <button
@@ -49,7 +49,7 @@
     {/if}
 
     {#if role === 'user'}
-      <SidebarItem href="/search" label="Advanced Search" exact />
+      <SidebarItem href="/search" label="Search" exact />
       <SidebarItem href="/favorites" label="My Favorites" />
       <SidebarItem href="/history" label="Search History" />
     {/if}
@@ -62,7 +62,6 @@
     <ProfileCard
       name="Admin User"
       email="admin@example.com"
-      image="https://i.pravatar.cc/100"
     />
 
     <button

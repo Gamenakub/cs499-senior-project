@@ -1,135 +1,139 @@
 <script lang="ts">
+	export let data;
 
-  const { data } = $props()
-
-  const { article } = data
-
+	const { journal, issue, article } = data;
 </script>
 
+<main class="h-screen w-full overflow-y-auto p-6 bg-slate-50">
+	<!-- PAGE TITLE -->
+	<div class="mb-6">
+		{#if article?.title?.en}
+			<div class="text-xl font-semibold text-gray-900">
+				{article.title.en}
+			</div>
+		{/if}
 
-<nav class="text-sm text-gray-500 mb-6">
+		{#if article?.title?.th}
+			<div class="text-xl font-semibold text-gray-900 mt-1">
+				{article.title.th}
+			</div>
+		{/if}
+	</div>
 
-  <a href="/search" class="hover:underline">
-    Search
-  </a>
+	<!-- Card -->
+	<div class="bg-white border border-gray-300 rounded-lg overflow-hidden">
+		<div class="p-6 space-y-6 text-sm">
 
-  <span class="mx-2">/</span>
+			<!-- Title -->
+			{#if article?.title?.en || article?.title?.th}
+			<div class="grid grid-cols-[180px_1fr] gap-y-2">
+				<div class="text-gray-500">Title</div>
+				<div>
+					{article.title.en || article.title.th}
+					{#if article.title.en && article.title.th}
+						<div>{article.title.th}</div>
+					{/if}
+				</div>
+			</div>
+			{/if}
 
-  <span class="text-gray-700">
-    Article
-  </span>
+			<!-- Authors -->
+			{#if article.authors?.length}
+			<div class="grid grid-cols-[180px_1fr] gap-y-2">
+				<div class="text-gray-500">Authors</div>
+				<div class="flex flex-wrap gap-2">
+					{#each article.authors.sort((a,b)=>a.order-b.order) as author}
+						<span class="inline-block text-xs font-medium px-3 py-1 rounded-full bg-gray-100 text-gray-700">
+							{#if author.name.en && author.name.th}
+								{author.name.en} | {author.name.th}
+							{:else}
+								{author.name.en || author.name.th}
+							{/if}
+						</span>
+					{/each}
+				</div>
+			</div>
+			{/if}
 
-</nav>
+			<!-- Abstract -->
+			{#if article.abstract?.en || article.abstract?.th}
+			<div class="grid grid-cols-[180px_1fr] gap-y-2">
+				<div class="text-gray-500">Abstract</div>
+				<div class="bg-gray-50 border border-gray-200 rounded-md p-4 space-y-4 whitespace-pre-line">
+					{#if article.abstract.en}
+						<div>{article.abstract.en}</div>
+					{/if}
+					{#if article.abstract.th}
+						<div>{article.abstract.th}</div>
+					{/if}
+				</div>
+			</div>
+			{/if}
 
+			<!-- Keywords -->
+			{#if article.keywords?.length}
+			<div class="grid grid-cols-[180px_1fr] gap-y-2">
+				<div class="text-gray-500">Keywords</div>
+				<div class="flex flex-wrap gap-2">
+					{#each article.keywords as keyword}
+						<span class="inline-block text-xs font-medium px-3 py-1 rounded-full bg-gray-100 text-gray-700">
+							{keyword}
+						</span>
+					{/each}
+				</div>
+			</div>
+			{/if}
 
-<header class="mb-8">
+			<!-- DOI -->
+			{#if article.doi}
+			<div class="grid grid-cols-[180px_1fr] gap-y-2">
+				<div class="text-gray-500">DOI</div>
+				<div>{article.doi}</div>
+			</div>
+			{/if}
 
-  <h1 class="text-2xl font-bold text-gray-900">
-    {article.title}
-  </h1>
+			<!-- Article URL -->
+			{#if article.article_url}
+			<div class="grid grid-cols-[180px_1fr] gap-y-2">
+				<div class="text-gray-500">Article URL</div>
+				<div>
+					<a
+						href={article.article_url}
+						target="_blank"
+						class="text-blue-600 underline break-all"
+					>
+						{article.article_url}
+					</a>
+				</div>
+			</div>
+			{/if}
 
-  <div class="mt-3 text-sm text-gray-600">
+			<!-- Journal -->
+			{#if journal?.name?.en || journal?.name?.th}
+			<div class="grid grid-cols-[180px_1fr] gap-y-2">
+				<div class="text-gray-500">Journal</div>
+				<div>
+					{journal.name.en || journal.name.th}
+					{#if journal.name.en && journal.name.th}
+						<div>{journal.name.th}</div>
+					{/if}
+				</div>
+			</div>
+			{/if}
 
-    {article.authors.join(', ')}
+			<!-- Issue -->
+			{#if issue?.name?.en || issue?.name?.th}
+			<div class="grid grid-cols-[180px_1fr] gap-y-2">
+				<div class="text-gray-500">Issue</div>
+				<div>
+					{issue.name.en || issue.name.th}
+					{#if issue.name.en && issue.name.th}
+						<div>{issue.name.th}</div>
+					{/if}
+				</div>
+			</div>
+			{/if}
 
-  </div>
-
-  <div class="mt-1 text-sm text-gray-500">
-
-    {article.journal} • {article.year}
-
-  </div>
-
-</header>
-
-
-
-<div class="bg-white border rounded-xl p-8 space-y-6">
-
-  <!-- DOI -->
-
-  {#if article.doi}
-
-  <div>
-
-    <div class="text-xs uppercase text-gray-500 mb-1">
-      DOI
-    </div>
-
-    <div class="text-sm">
-      {article.doi}
-    </div>
-
-  </div>
-
-  {/if}
-
-
-
-  <!-- Keywords -->
-
-  {#if article.keywords?.length}
-
-  <div>
-
-    <div class="text-xs uppercase text-gray-500 mb-2">
-      Keywords
-    </div>
-
-    <div class="flex flex-wrap gap-2">
-
-      {#each article.keywords as keyword}
-
-        <span class="px-3 py-1 text-xs rounded-full bg-gray-100">
-
-          {keyword}
-
-        </span>
-
-      {/each}
-
-    </div>
-
-  </div>
-
-  {/if}
-
-
-
-  <!-- Abstract -->
-
-  <div>
-
-    <div class="text-xs uppercase text-gray-500 mb-2">
-      Abstract
-    </div>
-
-    <p class="text-sm text-gray-700 leading-relaxed">
-
-      {article.abstract}
-
-    </p>
-
-  </div>
-
-
-
-  <!-- Article link -->
-
-  {#if article.url}
-
-  <div>
-
-    <a
-      href={article.url}
-      target="_blank"
-      class="inline-block bg-blue-600 text-white px-4 py-2 rounded-lg text-sm"
-    >
-      View Full Article
-    </a>
-
-  </div>
-
-  {/if}
-
-</div>
+		</div>
+	</div>
+</main>

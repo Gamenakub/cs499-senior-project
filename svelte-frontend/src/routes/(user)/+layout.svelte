@@ -19,8 +19,9 @@
   }
 </script>
 
-<div class="flex h-screen bg-gray-100">
+<div class="flex h-screen bg-gray-100 overflow-hidden">
 
+  <!-- Sidebar (ไม่ scroll) -->
   <Sidebar
     open={sidebarOpen}
     role="user"
@@ -28,8 +29,10 @@
     onLogout={logout}
   />
 
+  <!-- Right side -->
   <div class="flex-1 flex flex-col min-w-0">
 
+    <!-- Top bar -->
     <div class="md:hidden p-4 bg-white border-b flex items-center">
       <button on:click={() => sidebarOpen = true} class="text-xl mr-3">
         ☰
@@ -39,7 +42,8 @@
       </div>
     </div>
 
-    <main class="flex-1 overflow-hidden">
+    <!-- 👇 ตรงนี้สำคัญ -->
+    <main class="flex-1 min-h-0 overflow-y-auto">
       <slot />
     </main>
 

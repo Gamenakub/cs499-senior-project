@@ -1,44 +1,61 @@
-import type { PageServerLoad } from './$types'
-
-const ARTICLES = [
-  {
-    id: "1",
-    title: "Impact of AI Integration in Modern Thai Agricultural Supply Chains",
-    authors: ["Somchai Pattana"],
-    journal: "Thai Journal of Technology",
-    year: 2024,
-    doi: "10.1234/ai.2024.001",
-    keywords: ["AI", "Supply Chain", "Agriculture"],
-    abstract:
-      "This study explores the recent shift towards automated logistics in Northern Thailand...",
-    url: "https://example.com/article.pdf"
-  },
-  {
-    id: "2",
-    title: "Digital Transformation in Bangkok's Financial Sector",
-    authors: ["Anong Siriwan"],
-    journal: "Asian Economics Quarterly",
-    year: 2023,
-    doi: "10.1234/fin.2023.002",
-    keywords: ["FinTech", "Digital Banking"],
-    abstract:
-      "Since 2020, the adoption of mobile banking in Thailand has outpaced many regional competitors...",
-    url: "https://example.com/article2.pdf"
-  }
-]
+import type { PageServerLoad } from './$types';
+import apiClient from '$lib/server/api-client.server';
+import { error } from '@sveltejs/kit';
 
 export const load: PageServerLoad = async ({ params }) => {
+	try {
+		const res = await apiClient.get(`/articles/${params.id}`);
+		const a = res.data.data;
 
-  const article = ARTICLES.find(a => a.id === params.id)
+		// helper แปลง string | object -> { en, th }
+		function normalizeLang(val: any) {
+			if (!val) return { en: '', th: '' };
+			if (typeof val === 'string') return { en: val, th: '' };
+			return {
+				en: val.en ?? '',
+				th: val.th ?? ''
+			};
+		}
 
-  if (!article) {
-    return {
-      status: 404
-    }
-  }
+		const article = {
+			id: a.id,
 
-  return {
-    article
-  }
+			title: normalizeLang(a.title),
+			abstract: normalizeLang(a.abstract),
 
-}
+			authors: (a.authors ?? []).map((author: any) => ({
+				name: normalizeLang(author.name),
+				order: author.order ?? 0
+			})),
+
+			keywords: Array.isArray(a.keywords) ? a.keywords : [],
+
+			doi: a.doi ?? null,
+			article_url: a.article_url ?? null,
+			published_at: a.published_at ?? null,
+			paper_url: a.paper_url ?? null
+		};
+
+		// ✅ ใช้ journal จาก API
+		const journal = {
+			id: a.journal?.id ?? null,
+			name: normalizeLang(a.journal?.name)
+		};
+
+		// ✅ ใช้ issue จาก API
+		const issue = {
+			id: a.issue?.id ?? null,
+			name: normalizeLang(a.issue?.name)
+		};
+
+		return {
+			article,
+			journal,
+			issue
+		};
+
+	} catch (err) {
+		console.error(err);
+		throw error(404, 'Article not found');
+	}
+};
