@@ -213,7 +213,7 @@ export const actions: Actions = {
 				const a = item.article ?? {};
 
 				return {
-					id: a.id,
+					id: a.article_id,
 					title: a.title ?? { en: '', th: '' },
 					abstract: a.abstract ?? { en: '', th: '' },
 					authors: (a.authors ?? []).map((author: any) => ({

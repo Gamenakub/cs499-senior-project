@@ -3,9 +3,24 @@ import apiClient from '$lib/server/api-client.server';
 import { error } from '@sveltejs/kit';
 
 export const load: PageServerLoad = async ({ params }) => {
+	const articleId = params.id;
+
 	try {
-		const res = await apiClient.get(`/articles/${params.id}`);
-		const a = res.data.data;
+		// ยิง article ก่อน (critical)
+		const articleRes = await apiClient.get(`/articles/${articleId}`);
+		const a = articleRes.data.data;
+
+		// ยิง favorite แยก (optional)
+		let isFavorite = false;
+
+		try {
+			const favRes = await apiClient.get(
+				`/articles/${articleId}/is-favorite`
+			);
+			isFavorite = favRes.data?.is_favorite ?? false;
+		} catch (e) {
+			console.warn('favorite failed (ignored)');
+		}
 
 		return {
 			article: {
@@ -19,7 +34,9 @@ export const load: PageServerLoad = async ({ params }) => {
 				doi: a.doi,
 				article_url: a.article_url,
 				published_at: a.published_at,
-				paper_url: a.full_paper_url
+				paper_url: a.full_paper_url,
+
+				is_favorite: isFavorite
 			},
 
 			journal: a.journal ?? null,
