@@ -23,6 +23,26 @@ class ArticleRepository
             )
             ->build();
     }
+    public function bulkUpdateStatus(array $rows)
+    {
+        try {
+            return $this->client->run('
+            UNWIND $rows AS row
+            MATCH (a:Article {article_id: row.article_id})
+            SET a.status = row.status
+        ', [
+                'rows' => $rows
+            ]);
+        } catch (\Throwable $e) {
+            logger('NEO4J BULK UPDATE ERROR', [
+                'error' => $e->getMessage(),
+                'rows' => $rows
+            ]);
+
+            throw $e;
+        }
+    }
+
     private function mapAuthors(array $data): array
     {
         $authors = [];

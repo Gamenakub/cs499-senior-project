@@ -15,6 +15,10 @@ return new class extends Migration
             $table->id();
 
             $table->string('article_id')->unique();
+            $table->foreignId('journal_id')
+                ->constrained('journal_apis')
+                ->cascadeOnDelete();
+
             $table->string('status');
 
             $table->timestamps();

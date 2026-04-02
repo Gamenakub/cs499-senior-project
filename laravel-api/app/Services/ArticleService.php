@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Enums\ArticleStatus;
+use App\Models\ArticleClassification;
 use App\Models\JournalApi;
 use App\Repositories\ArticleRepository;
 use App\Helpers\ArticleMapper;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class ArticleService
@@ -43,17 +45,16 @@ class ArticleService
 
     public function create($data)
     {
-        $data['article_id'] = (string) Str::uuid();
+        if (empty($data['article_id'])) {
+            $data['article_id'] = (string) Str::uuid();
+        }
 
         $id = $data['article_id'];
 
         $this->repo->upsert($data);
 
-        $check = $this->repo->findById($id);
-
-        return $data['article_id'];
+        return $id;
     }
-
     public function find($id)
     {
         $record = $this->repo->findById($id);
@@ -126,42 +127,93 @@ class ArticleService
 
     public function saveImported($journalApiId)
     {
-        JournalApi::where('id', $journalApiId)
-            ->update(['sync_status' => 'syncing']);
+        try {
 
-        $articles = $this->repo->getBySyncStatus('done');
+            JournalApi::where('id', $journalApiId)
+                ->update(['sync_status' => 'idle']);
 
-        $payload = collect($articles)->map(function ($r) {
+            $classifications = ArticleClassification::where('journal_id', $journalApiId)
+                ->get(['article_id', 'status']);
 
-            $a = $r->get('a')->getProperties()->toArray();
+            if ($classifications->isEmpty()) {
+                return [
+                    'message' => 'No classification data found'
+                ];
+            }
+
+            $rows = $classifications->map(fn($c) => [
+                'article_id' => $c->article_id,
+                'status' => $c->status,
+            ])->toArray();
+
+            $this->repo->bulkUpdateStatus($rows);
+
+            ArticleClassification::where('journal_id', $journalApiId)->delete();
 
             return [
-                'article_id' => $a['article_id'] ?? null,
-                'title_en' => $a['title_en'] ?? null,
-                'title_th' => $a['title_th'] ?? null,
-                'abstract_en' => $a['abstract_en'] ?? null,
-                'abstract_th' => $a['abstract_th'] ?? null,
-                'keywords' => $a['keywords'] ?? [],
-                'article_url' => $a['article_url'] ?? null,
+                'message' => 'Updated Neo4j + cleared classification',
+                'count' => count($rows),
             ];
-        })->values();
 
-        Http::timeout(0)
-            ->post(env('PYTHON_API_URL') . '/topics/analyze', [
-                'journal_api_id' => $journalApiId,
-                'articles' => $payload
+        } catch (\Throwable $e) {
+
+            Log::error('SAVE IMPORTED ERROR', [
+                'error' => $e->getMessage()
             ]);
 
-        return [
-            'message' => 'LLM processing started',
-            'journal_api_status' => 'syncing'
-        ];
+            return response()->json([
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
-    public function getBySync()
+
+//    public function getBySync($journalApiId)
+//    {
+//        return collect($this->repo->getBySyncStatus('done', $journalApiId))
+//            ->map(function ($r) {
+//
+//                $article = $r->get('a')->getProperties()->toArray();
+//
+//                $article['authors'] = $r->get('authors')->toArray();
+//
+//                $article['issue'] = [
+//                    'id' => $r->get('issue_id'),
+//                    'name_th' => $r->get('issue_name_th'),
+//                    'name_en' => $r->get('issue_name_en'),
+//                ];
+//
+//                $article['journal'] = [
+//                    'id' => $r->get('journal_id'),
+//                    'name_th' => $r->get('journal_name_th'),
+//                    'name_en' => $r->get('journal_name_en'),
+//                ];
+//
+//                return ArticleMapper::map($article);
+//            });
+//    }
+
+
+    public function getBySync($journalApiId)
     {
-        return collect($this->repo->getBySyncStatus('done'))->map(function ($r) {
+        $classifications = ArticleClassification::where('journal_id', $journalApiId)
+            ->get()
+            ->keyBy('article_id');
+
+        $ids = $classifications->keys()->toArray();
+
+        if (empty($ids)) {
+            return collect([]);
+        }
+
+        $results = $this->repo->findManyByIds($ids);
+
+        return collect($results)->map(function ($r) use ($classifications) {
 
             $article = $r->get('a')->getProperties()->toArray();
+
+            $articleId = $article['article_id'] ?? null;
+
+            $article['status'] = $classifications[$articleId]->status ?? null;
 
             $article['authors'] = $r->get('authors')->toArray();
 
@@ -178,8 +230,9 @@ class ArticleService
             ];
 
             return ArticleMapper::map($article);
-        });
+        })->values();
     }
+
     public function getByIssue($journal, $issue)
     {
         return collect($this->repo->getByVolume($journal, $issue))->map(function ($r) {

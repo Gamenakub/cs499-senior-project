@@ -20,6 +20,7 @@ class JournalApiResource extends JsonResource
             'name' => $this->name,
             'endpoint' => $this->endpoint,
             'query_parameter' => $this->query_parameter,
+            'description' => $this->description,
 
             'status' => $this->status?->value,
             'sync_status' => $this->sync_status,

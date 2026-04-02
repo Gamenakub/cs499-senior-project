@@ -34,7 +34,6 @@ class JournalApiController extends Controller
 
     public function update(JournalApiRequest $request, JournalApi $journalApi)
     {
-        Gate::authorize('update', JournalApi::class);
         $journalApi->update($request->validated());
         return new JournalApiResource($journalApi);
     }
@@ -148,6 +147,7 @@ class JournalApiController extends Controller
             \App\Models\ArticleClassification::updateOrCreate(
                 ['article_id' => $id],
                 [
+                    'journal_id' => $journalApi->id,
                     'status' => $relevant ? 'include' : 'exclude'
                 ]
             );
@@ -156,6 +156,10 @@ class JournalApiController extends Controller
         foreach ($articleIds as $id) {
             $service->updateSyncStatus($id, 'done');
         }
+
+        $journalApi->update([
+            'sync_status' => 'done'
+        ]);
 
         return response()->json([
             'message' => 'sync completed',

@@ -101,10 +101,11 @@ class ArticleController extends Controller
         ]);
     }
 
-    public function indexBySync(ArticleService $service)
+    public function indexBySync(JournalApi $journalApi, ArticleService $service)
     {
         return response()->json([
-            'data' => $service->getBySync()
+            'journal_api' => $journalApi,
+            'articles' => $service->getBySync($journalApi->id)
         ]);
     }
 

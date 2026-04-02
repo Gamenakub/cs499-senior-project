@@ -57,7 +57,8 @@ def analyze(articles: List[Article]):
     results = []
     CHUNK_SIZE = 5
 
-    for i in range(0, len(articles), CHUNK_SIZE):
+#     for i in range(0, len(articles), CHUNK_SIZE):
+    for i in range(0, 5, 5):
 
         batch = articles[i:i + CHUNK_SIZE]
 
@@ -141,94 +142,34 @@ def search_advance_api(req: SearchRequest):
 def analyze_topics(payload: Dict[str, Any]):
 
     articles = payload.get("articles", [])
-    journal_api_id = payload.get("journal_api_id")
 
-    print("=== START LLM TOPIC MAPPING ===")
+    print("=== START TOPIC MAPPING (NO LLM) ===")
     print("articles:", len(articles))
 
     results = []
 
     for raw in articles:
-
         article = Article(**raw)
-
         print("\nProcessing:", article.article_url)
-
-        keywords = extract_keywords(
-            article,
-            EXTRACT_PROMPT,
-            KEY_MANAGER
-        )
-
-        if not keywords:
-            print("No keywords → skip")
-            continue
 
         mapped_topics: Set[str] = set()
 
         existing_topics = NEO4J_CLIENT.get_existing_article_topics(
             article.article_url
         )
-
-        for kw in keywords:
-
-            print("Keyword:", kw)
-
-            emb = MODEL.encode([kw])[0]
-            results_sim = NEO4J_CLIENT.search_similar_topics(
-                emb.tolist()
-            )
-
-            matched = False
-
-            for r in results_sim:
-                if r["score"] >= 0.95:
-
-                    resolved = NEO4J_CLIENT.resolve_preferential_equivalent(
-                        r["label"]
-                    )
-
-                    if resolved.lower() in existing_topics:
-                        continue
-
-                    mapped_topics.add(resolved)
-                    matched = True
-
-            if not matched:
-                expanded = expand_single_keyword(
-                    kw,
-                    EXPAND_PROMPT,
-                    KEY_MANAGER
-                )
-
-                for ex in expanded:
-
-                    emb_ex = MODEL.encode([ex])[0]
-                    results_ex = NEO4J_CLIENT.search_similar_topics(
-                        emb_ex.tolist()
-                    )
-
-                    for r in results_ex:
-                        if r["score"] >= 0.95:
-
-                            resolved = NEO4J_CLIENT.resolve_preferential_equivalent(
-                                r["label"]
-                            )
-
-                            if resolved.lower() in existing_topics:
-                                continue
-
-                            mapped_topics.add(resolved)
-
         for subj in article.subject or []:
 
+            if not subj:
+                continue
+
             emb = MODEL.encode([subj])[0]
+
             results_subj = NEO4J_CLIENT.search_similar_topics(
                 emb.tolist()
             )
 
             for r in results_subj:
-                if r["score"] >= 0.95:
+                if r["score"] >= 0.90:
 
                     resolved = NEO4J_CLIENT.resolve_preferential_equivalent(
                         r["label"]
@@ -262,10 +203,13 @@ def analyze_topics(payload: Dict[str, Any]):
         "count": len(results),
         "results": results
     }
+
 def expand_single_keyword(keyword: str, prompt_template: str, key_manager):
     prompt = prompt_template.format(keyphrase=keyword)
 
-    response = safe_generate_json(prompt, key_manager)
+    print("CALLING LLM...")
+    response = safe_generate(prompt, key_manager)
+    print("LLM DONE")
 
     if response is None:
         return []
