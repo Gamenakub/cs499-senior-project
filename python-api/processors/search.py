@@ -31,7 +31,7 @@ def semantic_search(query: str, k=20, candidates=None):
     )
 
     keywords = safe_generate_json(
-        extract_prompt.format(query=query),
+        extract_prompt.format(article=query),
         key_manager,
     ) or [query.lower()]
 
@@ -68,7 +68,7 @@ def semantic_search(query: str, k=20, candidates=None):
                     print(f"  {r['label']} ({r['score']:.4f})")
 
                 for m in matched:
-                    final_label = neo4j.resolve_equivalent(m["label"])
+                    final_label = neo4j.resolve_preferential_equivalent(m["label"])
                     resolved_topics.add(final_label)
 
             else:
@@ -90,7 +90,7 @@ def semantic_search(query: str, k=20, candidates=None):
         neo4j.close()
         return []
 
-    specific_topics = neo4j.filter_specific_topics(list(resolved_topics))
+    specific_topics = neo4j.filter_parent_topics(list(resolved_topics))
 
     all_articles: Dict[str, dict] = {}
 

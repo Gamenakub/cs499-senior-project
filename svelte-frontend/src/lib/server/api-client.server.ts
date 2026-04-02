@@ -6,7 +6,7 @@ const apiClient = axios.create({
     headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer 1|GOzD7zBOmx3BaPCruHoAJTopq6NVpBvkQktxHy5o0fc50f51'
+        'Authorization': 'Bearer 2|z30bPVEOzH55G8e4mJHRE08gKKsKNxbgHnmNlNiz5887f3e5'
     },
 });
 
