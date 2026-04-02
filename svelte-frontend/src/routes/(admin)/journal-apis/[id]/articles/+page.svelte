@@ -31,6 +31,11 @@
   </div>
 </div>
 
+<div class="mb-4 p-3 rounded bg-yellow-100 text-yellow-800 text-sm border border-yellow-300">
+  ⚠️ Disclaimer: ข้อมูลและการประมวลผลในหน้านี้สร้างขึ้นโดยแบบจำลองภาษาขนาดใหญ่ (Large Language Model)
+  ซึ่งอาจมีความคลาดเคลื่อนหรือไม่สมบูรณ์ กรุณาตรวจสอบความถูกต้องก่อนนำไปใช้ในการตัดสินใจ
+</div>
+
 <!-- 🔥 Alert Message -->
 {#if form?.success}
   <div class="mb-4 p-3 rounded bg-green-100 text-green-700 text-sm">

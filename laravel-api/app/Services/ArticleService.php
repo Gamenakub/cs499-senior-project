@@ -55,6 +55,32 @@ class ArticleService
 
         return $id;
     }
+
+    public function filterDuplicateWithNeo4j(array $records): array
+    {
+        $urls = collect($records)
+            ->map(fn($r) => $r['article_url'] ?? null)
+            ->filter()
+            ->values()
+            ->all();
+
+        if (empty($urls)) {
+            return [];
+        }
+
+        $existing = $this->repo->findExistingUrls($urls);
+
+        $existingMap = array_flip($existing);
+        Log::info('URLS', $urls);
+        Log::info('EXISTING', $existing);
+        return collect($records)
+            ->filter(function ($r) use ($existingMap) {
+                $url = $r['article_url'] ?? null;
+                return $url && !isset($existingMap[$url]);
+            })
+            ->values()
+            ->all();
+    }
     public function find($id)
     {
         $record = $this->repo->findById($id);
@@ -151,7 +177,7 @@ class ArticleService
             ArticleClassification::where('journal_id', $journalApiId)->delete();
 
             return [
-                'message' => 'Updated Neo4j + cleared classification',
+                'message' => 'save completed',
                 'count' => count($rows),
             ];
 

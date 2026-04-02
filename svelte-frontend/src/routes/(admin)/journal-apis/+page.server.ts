@@ -22,13 +22,16 @@ export const actions: Actions = {
         const id = formData.get('id');
 
         try {
-            await apiClient.post(`/journal-apis/${id}/sync`);
+            const res = await apiClient.post(`/journal-apis/${id}/sync`);
+
+            return {
+                success: true,
+                message: res.data.message
+            };
         } catch (err: any) {
             return fail(500, {
                 message: 'Sync failed'
             });
         }
-
-        return { success: true };
     }
 };

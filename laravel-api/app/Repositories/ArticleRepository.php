@@ -29,7 +29,9 @@ class ArticleRepository
             return $this->client->run('
             UNWIND $rows AS row
             MATCH (a:Article {article_id: row.article_id})
-            SET a.status = row.status
+            SET
+                a.status = row.status,
+                a.sync_status = "saved"
         ', [
                 'rows' => $rows
             ]);
@@ -73,6 +75,21 @@ class ArticleRepository
         }
 
         return $authors;
+    }
+
+    public function findExistingUrls(array $urls): array
+    {
+        $result = $this->client->run('
+        MATCH (a:Article)
+        WHERE a.article_url IN $urls
+        RETURN a.article_url AS url
+    ', ['urls' => $urls]);
+
+        return collect($result->toArray())
+        ->map(fn($r) => $r['url'] ?? null)
+            ->filter()
+            ->values()
+            ->all();
     }
     public function upsert(array $data)
     {

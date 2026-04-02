@@ -1,5 +1,6 @@
 <script lang="ts">
   import { invalidateAll } from '$app/navigation';
+
   export let data;
   export let form;
 
@@ -7,17 +8,49 @@
   let loadingId: string | null = null;
 
   async function handleSubmit(event: SubmitEvent, id: string) {
+    event.preventDefault();
+
     loadingId = id;
 
-    const formEl = event.currentTarget as HTMLFormElement;
+    try {
+      const formEl = event.currentTarget as HTMLFormElement;
 
-    await fetch(formEl.action, {
-      method: 'POST',
-      body: new FormData(formEl)
-    });
+      const res = await fetch(formEl.action, {
+        method: 'POST',
+        body: new FormData(formEl)
+      });
 
-    loadingId = null;
-    await invalidateAll();
+      console.log('STATUS:', res.status);
+
+      let result;
+
+      try {
+        result = await res.json();
+      } catch (e) {
+        console.error('Not JSON response');
+        result = null;
+      }
+
+      console.log('RESULT:', result);
+
+      if (!res.ok) {
+        alert(result?.message || 'Something went wrong');
+        return;
+      }
+
+      if (result?.message) {
+        alert(result.message);
+      } else {
+        alert('Sync completed');
+      }
+
+    } catch (err) {
+      console.error(err);
+      alert('Request failed');
+    } finally {
+      loadingId = null;
+      await invalidateAll();
+    }
   }
 </script>
 

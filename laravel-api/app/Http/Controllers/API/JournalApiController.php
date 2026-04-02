@@ -118,6 +118,14 @@ class JournalApiController extends Controller
         );
 
         $records = $this->enrichThaiAuthors($records, $thaiMap);
+        $records = $service->filterDuplicateWithNeo4j($records);
+
+        if (empty($records)) {
+            return response()->json([
+                'message' => 'no new data'
+            ]);
+        }
+
         $articleIds = [];
 
         foreach ($records as $mapped) {
@@ -225,7 +233,7 @@ class JournalApiController extends Controller
             'abstract_th' => $abstract_th,
             'published_at' => $dc['date'][0] ?? null,
             'doi' => $this->extractDoi($dc['identifier'] ?? []),
-            'subject' => $dc['subject'] ?? null,
+            'keywords' => $dc['subject'] ?? null,
             'journal_en' => $this->parseSource($dc['source'] ?? [])['journal_en'],
             'journal_th' => $this->parseSource($dc['source'] ?? [])['journal_th'],
             'issue_en' => $this->parseSource($dc['source'] ?? [])['issue_en'],
