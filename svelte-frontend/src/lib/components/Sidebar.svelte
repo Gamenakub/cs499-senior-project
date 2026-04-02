@@ -43,9 +43,7 @@
 
     {#if role === 'admin'}
       <SidebarItem href="/journals" label="Journal Library" />
-      <SidebarItem href="/articles" label="Article Sync" />
-      <SidebarItem href="/llm" label="LLM API Management" />
-      <SidebarItem href="/users" label="User Management" />
+      <SidebarItem href="/journal-apis" label="Article Sync" />
     {/if}
 
     {#if role === 'user'}
