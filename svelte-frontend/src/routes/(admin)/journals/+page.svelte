@@ -1,6 +1,7 @@
 <script lang="ts">
   let { data } = $props();
   const { journals, stats } = data;
+  import { goto } from '$app/navigation';
 </script>
 
 <header class="flex items-center justify-between mb-6">
@@ -45,10 +46,7 @@
   <table class="w-full text-left table-fixed">
 
     <colgroup>
-      <col class="w-5/12" />
-      <col class="w-3/12" />
-      <col class="w-2/12" />
-      <col class="w-2/12" />
+      <col class="w-1" />
     </colgroup>
 
     <thead>
@@ -64,15 +62,17 @@
         <tr class="hover:bg-gray-50">
 
           <td class="px-6 py-4">
-            <a
-              href={`/journals/${journal.id}`}
-              class="font-semibold text-sm text-gray-900 hover:underline block"
+            <div
+              role="button"
+              tabindex="0"
+              on:click={() => goto(`/journals/${journal.id}`, { noScroll: false })}
+              class="font-semibold text-sm text-gray-900 hover:underline cursor-pointer"
             >
               <div>{journal.name.en ?? journal.name.th}</div>
               <div class="text-xs text-gray-500 mt-1">
                 {journal.name.en ? journal.name.th : ''}
               </div>
-            </a>
+            </div>
           </td>
         </tr>
       {/each}

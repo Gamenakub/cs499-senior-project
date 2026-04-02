@@ -1,6 +1,6 @@
 <script lang="ts">
   import Breadcrumb from '$lib/components/Breadcrumb.svelte';
-
+  import { goto } from '$app/navigation';
   export let data;
 
   const { journal, name, articles, id } = data;
@@ -67,9 +67,24 @@
 
           <!-- Title -->
           <td class="px-6 py-4 align-top text-left">
-            <a
-              href={`/journals/${journal.id}/issues/${id}/articles/${article.article_id}`}
-              class="font-semibold text-sm text-gray-900 hover:underline block"
+            <div
+              role="button"
+              tabindex="0"
+              class="font-semibold text-sm text-gray-900 hover:underline cursor-pointer"
+              on:click={() =>
+                goto(
+                  `/journals/${journal.id}/issues/${id}/articles/${article.article_id}`,
+                  { noScroll: false }
+                )
+              }
+              on:keydown={(e) => {
+                if (e.key === 'Enter') {
+                  goto(
+                    `/journals/${journal.id}/issues/${id}/articles/${article.article_id}`,
+                    { noScroll: false }
+                  );
+                }
+              }}
             >
               <div>
                 {article.title?.en || article.title?.th}
@@ -80,7 +95,7 @@
                   {article.title.th}
                 </div>
               {/if}
-            </a>
+            </div>
           </td>
 
           <!-- Authors -->

@@ -58,11 +58,20 @@
 
   <!-- Bottom -->
   <div class="p-4 space-y-4">
-
-    <ProfileCard
-      name="Admin User"
-      email="admin@example.com"
+   {#if role === 'admin'}
+      <ProfileCard
+      name="Admin Test"
+      email="admin@test.com"
     />
+    {/if}
+
+    {#if role === 'user'}
+      <ProfileCard
+      name="User Test"
+      email="user@test.com"
+    />
+    {/if}
+  
 
     <button
       on:click={onLogout}

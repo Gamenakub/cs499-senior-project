@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-
 	let { data, form } = $props();
 
 	const articles = $derived(form?.articles ?? data.articles ?? []);
@@ -23,22 +21,24 @@
 	let yearFrom = $state('');
 	let yearTo = $state('');
 
-	// ✅ FIX 1: derived value ไม่ใช่ derived function
+	// ---------- DERIVED ----------
 	const hasFilters = $derived(
-		!!(query ||
-		authors.length ||
-		yearFrom ||
-		yearTo ||
-		selectedJournal ||
-		selectedIssue)
+		!!(
+			query ||
+			authors.length ||
+			yearFrom ||
+			yearTo ||
+			selectedJournal ||
+			selectedIssue
+		)
 	);
 
-
+	// ---------- INIT ----------
 	$effect(() => {
 		const source = form ?? data;
 
-		searchQuery = source?.query ?? '';;
-		authors = source?.authors ?? '';
+		searchQuery = source?.query ?? '';
+		authors = source?.authors ?? [];
 
 		selectedJournal = source?.journalId ?? '';
 		selectedIssue = source?.issueId ?? '';
@@ -47,33 +47,31 @@
 		yearTo = source?.yearTo ?? '';
 	});
 
-	// ✅ FIX 3: load issues ถ้า selectedJournal มีค่าหลัง sync
+
 	$effect(() => {
-		if (selectedJournal) {
-			fetch(`/api/journals/${selectedJournal}`)
-				.then((r) => r.json())
-				.then((json) => {
-					issues = json ?? [];
-				});
-		} else {
-			issues = [];
-		}
-	});
-
-	async function handleJournalChange(id: string) {
-		selectedJournal = id;
-		selectedIssue = '';
-
-		if (!id) {
+		if (!selectedJournal) {
 			issues = [];
 			return;
 		}
 
-		const res = await fetch(`/api/journals/${id}`);
-		const json = await res.json();
+		fetch(`/api/journals/${selectedJournal}`)
+			.then((res) => res.json())
+			.then((json) => {
+				const list = Array.isArray(json)
+					? json
+					: json?.issues ?? [];
 
-		issues = json ?? [];
-	}
+				issues = list;
+
+				// ✅ สำคัญ: validate ว่า issue ยังอยู่ไหม
+				if (!list.find((i) => i.id === selectedIssue)) {
+					selectedIssue = '';
+				}
+			})
+			.catch(() => {
+				issues = [];
+			});
+	});
 </script>
 
 <div class="flex h-screen">
@@ -194,19 +192,18 @@
 				<label class="block text-xs font-semibold uppercase text-slate-500 mb-2">
 					Journal
 				</label>
-				<select
-					name="journal_id"
-					class="w-full border px-3 py-2 rounded-lg text-sm"
-					bind:value={selectedJournal}
-					onchange={(e) => handleJournalChange((e.target as HTMLSelectElement).value)}
-				>
-					<option value="">All Journals</option>
-					{#each journals as j}
-						<option value={j.id}>
-							{j.name?.en ?? j.name?.th ?? 'Unknown Journal'}
-						</option>
-					{/each}
-				</select>
+			<select
+				name="journal_id"
+				class="w-full border px-3 py-2 rounded-lg text-sm"
+				bind:value={selectedJournal}
+			>
+				<option value="">All Journals</option>
+				{#each journals as j}
+					<option value={j.id}>
+						{j.name?.en ?? j.name?.th ?? 'Unknown Journal'}
+					</option>
+				{/each}
+			</select>
 			</div>
 
 			<!-- ISSUE -->
