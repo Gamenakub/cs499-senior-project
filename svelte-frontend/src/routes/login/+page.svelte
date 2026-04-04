@@ -27,7 +27,7 @@
     on:submit={handleLogin}
     class="bg-white p-8 rounded-xl shadow w-80 space-y-4"
   >
-    <h2 class="text-xl font-semibold text-center">Mock Login</h2>
+    <h2 class="text-xl font-semibold text-center">Login</h2>
 
     <input
       type="text"
