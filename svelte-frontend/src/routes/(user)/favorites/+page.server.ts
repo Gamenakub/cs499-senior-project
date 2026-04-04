@@ -1,9 +1,16 @@
 import type { PageServerLoad } from './$types';
-import apiClient from '$lib/server/api-client.server';
+import apiClient, { withAuth } from '$lib/server/api-client.server';
+import { redirect } from '@sveltejs/kit';
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ cookies }) => {
+  const token = cookies.get('token');
+
+  if (!token) {
+    throw redirect(303, '/login');
+  }
+
   try {
-    const response = await apiClient.get('/my-favorites');
+    const response = await apiClient.get('/my-favorites', withAuth(token));
 
     if (response.status === 200) {
       return {
@@ -14,7 +21,11 @@ export const load: PageServerLoad = async () => {
     return {
       articles: []
     };
-  } catch (err) {
+  } catch (err: any) {
+    if (err.response?.status === 401 || err.response?.status === 403) {
+        cookies.delete('token', { path: '/' });
+        throw redirect(303, '/login');
+    }
     return {
       articles: []
     };

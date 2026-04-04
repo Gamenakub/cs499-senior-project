@@ -1,16 +1,23 @@
-import { json } from '@sveltejs/kit';
+import { json, redirect } from '@sveltejs/kit';
 import apiClient, { withAuth } from '$lib/server/api-client.server';
 
 export async function GET({ params, cookies }) {
 	const token = cookies.get('token');
 
 	if (!token) {
-		return json({ message: 'Unauthorized' }, { status: 401 });
+		return redirect(303, '/login');
 	}
 
-	const res = await apiClient.get(`/journals/${params.id}`, withAuth(token));
+	try {
+		const res = await apiClient.get(`/journals/${params.id}`, withAuth(token));
 
-	return json({
-		issues: res.data?.issues ?? []
-	});
+		return json({
+			issues: res.data?.issues ?? []
+		});
+	} catch (err: any) {
+		if (err.response?.status === 401 || err.response?.status === 403) {
+			cookies.delete('token', { path: '/' });
+			throw redirect(303, '/login');
+		}
+	}
 }

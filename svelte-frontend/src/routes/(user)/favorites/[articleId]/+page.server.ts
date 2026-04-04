@@ -1,25 +1,33 @@
 import type { PageServerLoad } from './$types';
-import apiClient from '$lib/server/api-client.server';
-import { error } from '@sveltejs/kit';
+import apiClient, { withAuth } from '$lib/server/api-client.server';
+import { error, redirect } from '@sveltejs/kit';
 
-export const load: PageServerLoad = async ({ params }) => {
+export const load: PageServerLoad = async ({ params, cookies }) => {
+	const token = cookies.get('token');
+
+	if (!token) {
+		throw redirect(303, '/login');
+	}
+
 	const articleId = params.articleId;
 
 	try {
-		// ยิง article ก่อน (critical)
-		const articleRes = await apiClient.get(`/articles/${articleId}`);
+		const articleRes = await apiClient.get(`/articles/${articleId}`, withAuth(token));
 		const a = articleRes.data.data;
 
-		// ยิง favorite แยก (optional)
 		let isFavorite = false;
 
 		try {
 			const favRes = await apiClient.get(
-				`/articles/${articleId}/is-favorite`
+				`/articles/${articleId}/is-favorite`,
+				withAuth(token)
 			);
 			isFavorite = favRes.data?.is_favorite ?? false;
-		} catch (e) {
-			console.warn('favorite failed (ignored)');
+		} catch (err: any) {
+			if (err.response?.status === 401 || err.response?.status === 403) {
+				cookies.delete('token', { path: '/' });
+				throw redirect(303, '/login');
+			}
 		}
 
 		return {
@@ -43,8 +51,12 @@ export const load: PageServerLoad = async ({ params }) => {
 			issue: a.issue ?? null
 		};
 
-	} catch (err) {
-		console.error(err);
+	} catch (err: any) {
+		if (err.response?.status === 401 || err.response?.status === 403) {
+			cookies.delete('token', { path: '/' });
+			throw redirect(303, '/login');
+		}
+		
 		throw error(404, 'Article not found');
 	}
 };

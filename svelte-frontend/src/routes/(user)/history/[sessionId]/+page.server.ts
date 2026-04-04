@@ -1,5 +1,6 @@
 import type { PageServerLoad } from './$types';
-import apiClient from '$lib/server/api-client.server';
+import apiClient, { withAuth } from '$lib/server/api-client.server';
+import { redirect } from '@sveltejs/kit';
 
 function extractPayload(searchData: any) {
 	const p = searchData?.payload ?? {};
@@ -21,7 +22,13 @@ function extractSuggested(searchData: any) {
 	};
 }
 
-export const load: PageServerLoad = async ({ params, url }) => {
+export const load: PageServerLoad = async ({ params, url, cookies }) => {
+	const token = cookies.get('token');
+	
+	if (!token) {
+		throw redirect(303, '/login');
+	}
+	
 	const { sessionId } = params;
 
 	if (!sessionId) {
@@ -39,13 +46,15 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	const page = Math.max(1, Number(url.searchParams.get('page') ?? 1));
 
 	try {
-		// 🔥 parallel load
 		const [searchRes, resultsRes, journalsRes] = await Promise.all([
-			apiClient.get(`/search/${sessionId}`),
-			apiClient.get(`/search/${sessionId}/results`, {
-				params: { page, pagesize: 10 }
-			}),
-			apiClient.get('/journals')
+			apiClient.get(`/search/${sessionId}`, withAuth(token)),
+			apiClient.get(
+				`/search/${sessionId}/results`,
+				{
+					...withAuth(token),
+					params: { page, pagesize: 10 }
+				}),
+			apiClient.get('/journals', withAuth(token))
 		]);
 
 		const searchData = searchRes.data?.data ?? {};
@@ -98,8 +107,11 @@ export const load: PageServerLoad = async ({ params, url }) => {
 			journals: journalsRes.data?.journals ?? []
 		};
 
-	} catch (err) {
-		console.error('HISTORY LOAD ERROR:', err);
+	} catch (err: any) {
+		if (err.response?.status === 401 || err.response?.status === 403) {
+			cookies.delete('token', { path: '/' });
+			throw redirect(303, '/login');
+		}
 
 		return {
 			articles: [],
