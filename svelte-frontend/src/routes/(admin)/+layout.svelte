@@ -1,31 +1,18 @@
 <script lang="ts">
-  import Sidebar from '$lib/components/Sidebar.svelte';
-  import { auth } from '$lib/stores/auth';
+  import Sidebar from '$lib/components/sidebar.svelte';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
+  export let data;
 
   let sidebarOpen = false;
-
-  onMount(() => {
-    auth.init();
-    auth.subscribe(v => {
-      if (!v) goto('/login');
-    });
-  });
-
-  function logout() {
-    auth.logout();
-    goto('/login');
-  }
 </script>
 
 <div class="flex h-screen overflow-hidden bg-gray-100">
 
   <Sidebar
     open={sidebarOpen}
-    role="admin"
+    user={data.user}
     onClose={() => sidebarOpen = false}
-    onLogout={logout}
   />
 
   <div class="flex-1 flex flex-col">

@@ -1,17 +1,38 @@
 import type { Actions, PageServerLoad } from './$types';
-import apiClient from '$lib/server/api-client.server';
+import apiClient, {withAuth} from '$lib/server/api-client.server';
 import { fail, redirect } from '@sveltejs/kit';
 
-export const load: PageServerLoad = async ({ params }) => {
-    const res = await apiClient.get(`/journal-apis/${params.id}`);
+export const load: PageServerLoad = async ({ params, cookies }) => {
+    const token = cookies.get('token');
 
-    return {
-        journalApi: res.data.data
-    };
+    if (!token) {
+        throw redirect(303, '/login');
+    }
+
+    try {
+        const res = await apiClient.get(`/journal-apis/${params.id}`, withAuth(token));
+
+        return {
+            journalApi: res.data.data
+        };
+    } catch (err: any) {
+        if (err.response?.status === 401 || err.response?.status === 403) {
+            cookies.delete('token', { path: '/' });
+            throw redirect(303, '/login');
+        }  
+
+        throw err;
+    }
 };
 
 export const actions: Actions = {
-    default: async ({ request, params }) => {
+    default: async ({ request, params, cookies }) => {
+        const token = cookies.get('token');
+
+        if (!token) {
+            throw redirect(303, '/login');
+        }
+
         const formData = await request.formData();
 
         const data = {
@@ -22,9 +43,14 @@ export const actions: Actions = {
         };
 
         try {
-            await apiClient.put(`/journal-apis/${params.id}`, data);
+            await apiClient.put(`/journal-apis/${params.id}`, data, withAuth(token));
         } catch (err: any) {
-            if (err?.response?.status === 422) {
+            if (err.response?.status === 401 || err.response?.status === 403) {
+                cookies.delete('token', { path: '/' });
+                throw redirect(303, '/login');
+            }
+
+            else if (err?.response?.status === 422) {
                 return fail(422, {
                     errors: err.response.data.errors,
                     values: data

@@ -1,10 +1,17 @@
+import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import apiClient from '$lib/server/api-client.server';
+import apiClient, { withAuth } from '$lib/server/api-client.server'
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ cookies }) => {
+
+    const token = cookies.get('token');
+    
+    if (!token) {
+        throw redirect(303, '/login');
+    }
 
     try {
-        const response = await apiClient.get('/journals');
+        const response = await apiClient.get('/journals', withAuth(token));
     
         if (response.status === 200) {
             return {
@@ -19,9 +26,11 @@ export const load: PageServerLoad = async () => {
 		        };
 
     } catch (err: any) {
-        return {
-		            journals: [],
-                    stats: []
-		        };
+        if (err.response?.status === 401 || err.response?.status === 403) {
+            cookies.delete('token', { path: '/' });
+            throw redirect(303, '/login');
+        }
+        
+        throw err;
     }
 }

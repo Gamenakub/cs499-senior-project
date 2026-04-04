@@ -6,8 +6,16 @@ const apiClient = axios.create({
     headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer 1|N2eEMbhHya2PYLV8HTE80tJFyj5qSoHrLrHfG0ot97240275'
     },
 });
+
+export const withAuth = (token: string | undefined) => {
+    if (!token) return {};
+    return {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    };
+};
 
 export default apiClient;

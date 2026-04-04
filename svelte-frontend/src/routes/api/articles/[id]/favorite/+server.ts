@@ -1,9 +1,15 @@
 import { json } from '@sveltejs/kit';
-import apiClient from '$lib/server/api-client.server';
+import apiClient, { withAuth } from '$lib/server/api-client.server';
 
-export async function POST({ params }) {
+export async function POST({ params, cookies }) {
+	const token = cookies.get('token');
+
+	if (!token) {
+		return json({ message: 'Unauthorized' }, { status: 401 });
+	}	
+
 	try {
-		const res = await apiClient.post(`/favorites/${params.id}`);
+		const res = await apiClient.post(`/favorites/${params.id}`, {}, withAuth(token));
 
 		return json(res.data);
 	} catch (err: any) {

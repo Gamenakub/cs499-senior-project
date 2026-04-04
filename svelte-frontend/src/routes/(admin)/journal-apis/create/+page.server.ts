@@ -1,13 +1,15 @@
-import type { Actions, PageServerLoad } from './$types';
-import apiClient from '$lib/server/api-client.server';
+import type { Actions } from './$types';
+import apiClient, {withAuth} from '$lib/server/api-client.server';
 import { fail, redirect } from '@sveltejs/kit';
 
-export const load: PageServerLoad = async () => {
-    return {};
-};
-
 export const actions: Actions = {
-    default: async ({ request }) => {
+    default: async ({ request, cookies }) => {
+        const token = cookies.get('token');
+
+        if (!token) {
+            throw redirect(303, '/login');
+        }
+
         const formData = await request.formData();
 
         const data = {
@@ -18,19 +20,21 @@ export const actions: Actions = {
         };
 
         try {
-            await apiClient.post('/journal-apis', data);
+            await apiClient.post('/journal-apis', data, withAuth(token));
         } catch (err: any) {
-            if (err?.response?.status === 422) {
+            if (err.response?.status === 401 || err.response?.status === 403) {
+                cookies.delete('token', { path: '/' });
+                throw redirect(303, '/login');
+            }
+
+            else if (err?.response?.status === 422) {
                 return fail(422, {
                     errors: err.response.data.errors,
                     values: data
                 });
             }
 
-            return fail(500, {
-                message: 'Server error',
-                values: data
-            });
+            throw err;
         }
 
         throw redirect(302, '/journal-apis');
