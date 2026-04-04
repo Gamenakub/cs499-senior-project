@@ -112,7 +112,6 @@ class ArticleRepository
             MERGE (j)-[:hasIssue]->(i)
             MERGE (i)-[:containsArticle]->(a)
 
-            // ===== Authors =====
             WITH a, $authors AS authors, $published_at AS published_at
             UNWIND authors AS author
 
@@ -122,7 +121,6 @@ class ArticleRepository
             MERGE (au)-[r:writes]->(a)
             SET r.order = author.order
 
-            // ===== Year =====
             WITH a, published_at
             WHERE published_at IS NOT NULL
 

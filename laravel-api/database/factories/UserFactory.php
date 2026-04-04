@@ -7,7 +7,6 @@ use App\Enums\UserStatus;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Carbon\Carbon;
 
 class UserFactory extends Factory
 {
@@ -46,40 +45,6 @@ class UserFactory extends Factory
             'last_login' => $lastLogin,
             'updated_at' => $lastLogin,
         ];
-    }
-
-    public function admin(): static
-    {
-        $createdAt = Carbon::create(2025, 12, 10, 9, 0, 0);
-        $lastLogin = Carbon::create(2025, 12, 10, 12, 0, 0);
-
-        return $this->state(fn () => [
-            'name' => 'Super Admin',
-            'email' => 'admin@test.com',
-            'role' => UserRole::ADMIN,
-            'status' => UserStatus::ACTIVE,
-            'email_verified_at' => $createdAt,
-            'created_at' => $createdAt,
-            'last_login' => $lastLogin,
-            'updated_at' => $lastLogin,
-        ]);
-    }
-
-    public function testUser(): static
-    {
-        $createdAt = Carbon::create(2025, 12, 15, 10, 0, 0);
-        $lastLogin = Carbon::create(2025, 12, 15, 11, 0, 0);
-
-        return $this->state(fn () => [
-            'name' => 'Test User',
-            'email' => 'user@test.com',
-            'role' => UserRole::USER,
-            'status' => UserStatus::ACTIVE,
-            'email_verified_at' => $createdAt,
-            'created_at' => $createdAt,
-            'last_login' => $lastLogin,
-            'updated_at' => $lastLogin,
-        ]);
     }
 
     public function active(): static

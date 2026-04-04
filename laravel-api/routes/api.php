@@ -100,4 +100,6 @@ Route::middleware(['auth:sanctum'])->as('api.')->group(function () {
         '/articles/is-favorite',
         [UserArticleCollectionController::class, 'checkFavorites']
     );
+
+    Route::delete('revoke', [AuthenticateController::class, 'revoke'])->name('user.revoke');
 });

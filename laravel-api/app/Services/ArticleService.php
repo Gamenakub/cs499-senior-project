@@ -192,33 +192,6 @@ class ArticleService
             ], 500);
         }
     }
-
-//    public function getBySync($journalApiId)
-//    {
-//        return collect($this->repo->getBySyncStatus('done', $journalApiId))
-//            ->map(function ($r) {
-//
-//                $article = $r->get('a')->getProperties()->toArray();
-//
-//                $article['authors'] = $r->get('authors')->toArray();
-//
-//                $article['issue'] = [
-//                    'id' => $r->get('issue_id'),
-//                    'name_th' => $r->get('issue_name_th'),
-//                    'name_en' => $r->get('issue_name_en'),
-//                ];
-//
-//                $article['journal'] = [
-//                    'id' => $r->get('journal_id'),
-//                    'name_th' => $r->get('journal_name_th'),
-//                    'name_en' => $r->get('journal_name_en'),
-//                ];
-//
-//                return ArticleMapper::map($article);
-//            });
-//    }
-
-
     public function getBySync($journalApiId)
     {
         $classifications = ArticleClassification::where('journal_id', $journalApiId)

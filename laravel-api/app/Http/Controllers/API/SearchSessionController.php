@@ -48,9 +48,6 @@ class SearchSessionController extends Controller
             'issue_id' => $request->input('issue_id'),
         ];
 
-        Log::info("================authors==============");
-        Log::info($request->input('authors'));
-
         $endpoint = $isAdvanced ? '/search-advance' : '/search';
 
         $response = Http::timeout(0)
