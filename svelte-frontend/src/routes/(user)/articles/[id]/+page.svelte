@@ -2,8 +2,6 @@
 	let { data } = $props();
 	const { journal, issue, article } = data;
 
-	import Breadcrumb from '$lib/components/Breadcrumb.svelte';
-
 	let loading = false;
 	let isFavorite = $state(article?.is_favorite ?? false);
 
@@ -14,7 +12,6 @@
 
 		const prev = isFavorite;
 
-		// ✅ optimistic UI (กดแล้วเปลี่ยนทันที)
 		isFavorite = !isFavorite;
 
 		try {
@@ -24,7 +21,6 @@
 
 			if (!res.ok) throw new Error('Failed');
 
-			// ✅ sync กับ server (กัน state เพี้ยน)
 			const data = await res.json();
 			if (typeof data?.is_favorite === 'boolean') {
 				isFavorite = data.is_favorite;
@@ -33,7 +29,6 @@
 		} catch (err) {
 			console.error(err);
 
-			// ❌ rollback ถ้า request พัง
 			isFavorite = prev;
 		} finally {
 			loading = false;
@@ -42,10 +37,6 @@
 </script>
 
 <main class="flex-1 overflow-y-auto p-6 bg-slate-50">
-
-	<Breadcrumb
-		items={[{ label: 'My Favorites', href: '/favorites' }]}
-	/>
 
 	<!-- PAGE TITLE -->
 	<div class="mb-6">

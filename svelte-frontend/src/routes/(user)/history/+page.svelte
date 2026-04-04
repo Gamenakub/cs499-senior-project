@@ -18,11 +18,11 @@
     const p = h.payload;
     let parts: string[] = [];
 
-    if (p.query) {
+    if (p?.query) {
       parts.push(`Query: ${p.query}`);
     }
 
-    if (p.journal_id && journalMap[p.journal_id]) {
+    if (p?.journal_id && journalMap[p.journal_id]) {
       const journal = journalMap[p.journal_id];
       parts.push(`Journal: ${joinLang(journal.name)}`);
 
@@ -34,15 +34,45 @@
       }
     }
 
-    if (p.year_from || p.year_to) {
+    if (p?.year_from || p?.year_to) {
       parts.push(`Year: ${p.year_from || '-'}-${p.year_to || '-'}`);
     }
 
-    if (p.authors?.length) {
+    if (p?.authors?.length) {
       parts.push(`Authors: ${p.authors.join(', ')}`);
     }
 
     return parts.length ? parts.join(' • ') : 'Empty search';
+  }
+
+  $: currentPage = meta?.current_page ?? 1;
+  $: lastPage = meta?.last_page ?? 1;
+
+  $: isFirstPage = currentPage <= 1;
+  $: isLastPage = currentPage >= lastPage;
+
+  $: visiblePages = (() => {
+    const delta = 2;
+    const pages = [];
+
+    for (
+      let i = Math.max(1, currentPage - delta);
+      i <= Math.min(lastPage, currentPage + delta);
+      i++
+    ) {
+      pages.push(i);
+    }
+
+    return pages;
+  })();
+
+  function goToPage(page: number) {
+    if (page < 1 || page > lastPage) return;
+
+    goto(`?page=${page}&pagesize=${meta.per_page}`, {
+      keepfocus: true,
+      noScroll: true
+    });
   }
 </script>
 
@@ -62,19 +92,19 @@
   <div class="bg-white border rounded-lg divide-y">
 
     {#each histories as h}
-        <div
-            class="p-4 hover:bg-gray-50 cursor-pointer"
-            on:click={() => goto(`/history/${h.id}`)}
-        >
-            <div class="text-sm text-gray-900 font-medium">
-            {formatHistory(h)}
-            </div>
-
-            <div class="text-xs text-gray-400 mt-1">
-            {formatDate(h.created_at)}
-            </div>
+      <div
+        class="p-4 hover:bg-gray-50 cursor-pointer"
+        on:click={() => goto(`/history/${h.id}`)}
+      >
+        <div class="text-sm text-gray-900 font-medium">
+          {formatHistory(h)}
         </div>
-        {/each}
+
+        <div class="text-xs text-gray-400 mt-1">
+          {formatDate(h.created_at)}
+        </div>
+      </div>
+    {/each}
 
     {#if histories.length === 0}
       <div class="p-6 text-center text-gray-500">
@@ -88,38 +118,62 @@
   {#if meta}
     <div class="flex justify-center mt-6 gap-2 flex-wrap">
 
-<!-- Prev -->
-<a
-  href={`?page=${Math.max(1, meta.current_page - 1)}&pagesize=${meta.per_page}`}
-  data-sveltekit-reload
-  class="px-3 py-1 border rounded text-sm
-  {meta.current_page === 1 ? 'pointer-events-none opacity-50' : ''}"
->
-  Prev
-</a>
+      <!-- Prev -->
+      <button
+        on:click={() => goToPage(currentPage - 1)}
+        disabled={isFirstPage || $navigating}
+        class="px-3 py-1 border rounded text-sm disabled:opacity-50"
+      >
+        Prev
+      </button>
 
-<!-- Pages -->
-{#each Array(meta.last_page) as _, i}
-  {@const pageNum = i + 1}
-  <a
-    href={`?page=${pageNum}&pagesize=${meta.per_page}`}
-    data-sveltekit-reload
-    class="px-3 py-1 border rounded text-sm
-    {meta.current_page === pageNum ? 'bg-black text-white' : ''}"
-  >
-    {pageNum}
-  </a>
-{/each}
+      <!-- First -->
+      {#if visiblePages[0] > 1}
+        <button
+          on:click={() => goToPage(1)}
+          class="px-3 py-1 border rounded text-sm"
+        >
+          1
+        </button>
 
-<!-- Next -->
-<a
-  href={`?page=${Math.min(meta.last_page, meta.current_page + 1)}&pagesize=${meta.per_page}`}
-  data-sveltekit-reload
-  class="px-3 py-1 border rounded text-sm
-  {meta.current_page === meta.last_page ? 'pointer-events-none opacity-50' : ''}"
->
-  Next
-</a>
+        {#if visiblePages[0] > 2}
+          <span class="px-2 text-gray-400">...</span>
+        {/if}
+      {/if}
+
+      <!-- Middle -->
+      {#each visiblePages as pageNum}
+        <button
+          on:click={() => goToPage(pageNum)}
+          class="px-3 py-1 border rounded text-sm
+          {currentPage === pageNum ? 'bg-black text-white' : ''}"
+        >
+          {pageNum}
+        </button>
+      {/each}
+
+      <!-- Last -->
+      {#if visiblePages[visiblePages.length - 1] < lastPage}
+        {#if visiblePages[visiblePages.length - 1] < lastPage - 1}
+          <span class="px-2 text-gray-400">...</span>
+        {/if}
+
+        <button
+          on:click={() => goToPage(lastPage)}
+          class="px-3 py-1 border rounded text-sm"
+        >
+          {lastPage}
+        </button>
+      {/if}
+
+      <!-- Next -->
+      <button
+        on:click={() => goToPage(currentPage + 1)}
+        disabled={isLastPage || $navigating}
+        class="px-3 py-1 border rounded text-sm disabled:opacity-50"
+      >
+        Next
+      </button>
 
     </div>
   {/if}

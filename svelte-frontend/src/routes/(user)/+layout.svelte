@@ -1,49 +1,35 @@
 <script lang="ts">
-  import Sidebar from '$lib/components/Sidebar.svelte';
-  import { auth } from '$lib/stores/auth';
+  import Sidebar from '$lib/components/sidebar.svelte';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
+  export let data;
 
   let sidebarOpen = false;
-
-  onMount(() => {
-    auth.init();
-    auth.subscribe(v => {
-      if (!v) goto('/login');
-    });
-  });
-
-  function logout() {
-    auth.logout();
-    goto('/login');
-  }
 </script>
 
-<div class="flex h-screen bg-gray-100 overflow-hidden">
+<div class="flex h-screen overflow-hidden bg-gray-100">
 
-  <!-- Sidebar (ไม่ scroll) -->
   <Sidebar
     open={sidebarOpen}
-    role="user"
+    user={data.user}
     onClose={() => sidebarOpen = false}
-    onLogout={logout}
   />
 
-  <!-- Right side -->
-  <div class="flex-1 flex flex-col min-w-0">
+  <div class="flex-1 flex flex-col">
 
-    <!-- Top bar -->
     <div class="md:hidden p-4 bg-white border-b flex items-center">
-      <button on:click={() => sidebarOpen = true} class="text-xl mr-3">
+      <button
+        on:click={() => sidebarOpen = true}
+        class="text-xl mr-3"
+      >
         ☰
       </button>
       <div class="font-semibold text-blue-700">
-        Thai Research System
+        ComSci AI
       </div>
     </div>
 
-    <!-- 👇 ตรงนี้สำคัญ -->
-    <main class="flex-1 min-h-0 overflow-y-auto">
+    <main class="flex-1 overflow-y-auto">
       <slot />
     </main>
 

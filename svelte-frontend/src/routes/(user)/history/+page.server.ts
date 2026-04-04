@@ -1,58 +1,72 @@
 import type { PageServerLoad } from './$types';
-import apiClient from '$lib/server/api-client.server';
+import apiClient, { withAuth } from '$lib/server/api-client.server';
+import { redirect } from '@sveltejs/kit';
 
-export const load: PageServerLoad = async ({ url, depends }) => {
-  // ✅ บอก SvelteKit ว่า query นี้สำคัญ
-  depends('app:search-history');
+export const load: PageServerLoad = async ({ url, cookies }) => {
+  const token = cookies.get('token');
 
-  const page = Math.max(1, Number(url.searchParams.get('page') ?? 1));
-  const pageSize = Math.max(1, Number(url.searchParams.get('pagesize') ?? 10));
+  if (!token) {
+    throw redirect(303, '/login');
+  }
+
+  const rawPage = Number(url.searchParams.get('page'));
+  const page = !isNaN(rawPage) && rawPage > 0 ? rawPage : 1;
+
+  const rawPageSize = Number(url.searchParams.get('pagesize'));
+  const pageSize =
+    !isNaN(rawPageSize) && rawPageSize > 0 && rawPageSize <= 50
+      ? rawPageSize
+      : 10;
 
   try {
     const response = await apiClient.get(
-      `/search-history?page=${page}&pagesize=${pageSize}`
+      `/search-history?page=${page}&pagesize=${pageSize}`,
+      withAuth(token)
     );
 
     const histories = response.data?.data ?? [];
     const meta = response.data?.meta ?? null;
 
-    // ✅ collect journal ids (unique)
     const journalIds = [
       ...new Set(
         histories
-          .map((h) => h.payload?.journal_id)
-          .filter(Boolean)
+          .map((h) => h?.payload?.journal_id)
+          .filter((id): id is string => Boolean(id))
       )
     ];
 
-    // ✅ fetch journals in parallel
-    const journalResponses = await Promise.all(
-      journalIds.map((id) =>
-        apiClient.get(`/journals/${id}`).catch(() => null)
-      )
+    const journalResponses = await Promise.allSettled(
+      journalIds.map((id) => apiClient.get(`/journals/${id}`, withAuth(token)))
     );
 
-    // ✅ map journal_id -> journal data
     const journalMap: Record<string, any> = {};
+
     for (const res of journalResponses) {
-      if (res?.data) {
-        journalMap[res.data.id] = res.data;
+      if (res.status === 'fulfilled' && res.value?.data) {
+        journalMap[res.value.data.id] = res.value.data;
       }
     }
 
     return {
       histories,
       meta,
-      journalMap
+      journalMap,
+      page,
+      pageSize
     };
 
-  } catch (err) {
-    console.error('LOAD HISTORY ERROR:', err);
+  } catch (err: any) {
+    if (err.response?.status === 401 || err.response?.status === 403) {
+        cookies.delete('token', { path: '/' });
+        throw redirect(303, '/login');
+    }
 
     return {
       histories: [],
       meta: null,
-      journalMap: {}
+      journalMap: {},
+      page: 1,
+      pageSize: 10
     };
   }
 };

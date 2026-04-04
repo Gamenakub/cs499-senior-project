@@ -1,10 +1,8 @@
 import type { Actions, PageServerLoad } from './$types';
-import { fail } from '@sveltejs/kit';
-import apiClient from '$lib/server/api-client.server';
+import { fail, redirect } from '@sveltejs/kit';
+import apiClient, {withAuth} from '$lib/server/api-client.server';
 
-/**
- * 🔧 helper: extract suggested topics
- */
+
 function extractSuggested(searchData: any) {
 	return {
 		broader: searchData?.broader_topics ?? [],
@@ -12,9 +10,6 @@ function extractSuggested(searchData: any) {
 	};
 }
 
-/**
- * 🔧 helper: extract payload (source of truth)
- */
 function extractPayload(searchData: any) {
 	const p = searchData?.payload ?? {};
 
@@ -28,9 +23,6 @@ function extractPayload(searchData: any) {
 	};
 }
 
-/**
- * 🔧 helper: build payload for API
- */
 function buildPayload({
 	query,
 	authors,
@@ -51,9 +43,15 @@ function buildPayload({
 	return payload;
 }
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ cookies }) => {
+	const token = cookies.get('token');
+	
+	if (!token) {
+		throw redirect(303, '/login');
+	}
+
 	try {
-		const journalsRes = await apiClient.get('/journals');
+		const journalsRes = await apiClient.get('/journals', withAuth(token));
 
 		return {
 			articles: [],
@@ -70,8 +68,11 @@ export const load: PageServerLoad = async () => {
 			issueId: null,
 			journals: journalsRes.data?.journals ?? []
 		};
-	} catch (error) {
-		console.error('LOAD ERROR:', error);
+	} catch (err: any) {
+		if (err.response?.status === 401 || err.response?.status === 403) {
+            cookies.delete('token', { path: '/' });
+            throw redirect(303, '/login');
+        }
 
 		return {
 			articles: [],
@@ -92,10 +93,15 @@ export const load: PageServerLoad = async () => {
 };
 
 export const actions: Actions = {
-	default: async ({ request }) => {
+	default: async ({ request, cookies }) => {
+		const token = cookies.get('token');
+		
+		if (!token) {
+			throw redirect(303, '/login');
+		}
+
 		const formData = await request.formData();
 
-		// 🔥 normalize input
 		let query = formData.get('query')?.toString().trim() || '';
 		let page = Number(formData.get('page') ?? 1);
 
@@ -134,7 +140,6 @@ export const actions: Actions = {
 		try {
 			let suggested = null;
 
-			// 🔥 build payload
 			const payload = buildPayload({
 				query,
 				authors,
@@ -144,7 +149,6 @@ export const actions: Actions = {
 				issueId
 			});
 
-			// 🔥 compare filters
 			const currentFilters = JSON.stringify({
 				query,
 				authors,
@@ -156,31 +160,20 @@ export const actions: Actions = {
 
 			let searchData: any = {};
 
-			/**
-			 * 🔥 NEW SEARCH
-			 */
 			if (!sessionId || previousFilters !== currentFilters) {
-				const searchRes = await apiClient.post('/search', payload);
+				const searchRes = await apiClient.post('/search', payload, withAuth(token));
 				searchData = searchRes.data?.data ?? {};
 
 				sessionId = searchData.id;
 				page = 1;
 			} else {
-				/**
-				 * 🔥 EXISTING SESSION
-				 */
-				const searchRes = await apiClient.get(`/search/${sessionId}`);
+
+				const searchRes = await apiClient.get(`/search/${sessionId}`, withAuth(token));
 				searchData = searchRes.data?.data ?? {};
 			}
 
-			/**
-			 * ✅ extract suggested
-			 */
 			suggested = extractSuggested(searchData);
 
-			/**
-			 * 🔥 IMPORTANT: sync form state from backend
-			 */
 			const backendState = extractPayload(searchData);
 
 			query = backendState.query;
@@ -190,18 +183,12 @@ export const actions: Actions = {
 			journalId = backendState.journalId;
 			issueId = backendState.issueId;
 
-			/**
-			 * 🔥 GET RESULTS
-			 */
 			const resultsRes = await apiClient.get(
 				`/search/${sessionId}/results`,
 				{
-					params: {
-						page,
-						pagesize: 10
-					}
-				}
-			);
+					...withAuth(token),
+					params: { page, pagesize: 10 }
+				});
 
 			const results = resultsRes.data;
 
@@ -227,10 +214,7 @@ export const actions: Actions = {
 				};
 			});
 
-			/**
-			 * 🔥 reload journals (กัน state หาย)
-			 */
-			const journalsRes = await apiClient.get('/journals');
+			const journalsRes = await apiClient.get('/journals', withAuth(token));
 
 			return {
 				articles,
@@ -247,8 +231,12 @@ export const actions: Actions = {
 				issueId,
 				journals: journalsRes.data?.journals ?? []
 			};
-		} catch (error) {
-			console.error('SEARCH ERROR:', error);
+		} catch (err: any) {
+			console.error('Search error:', err);
+			if (err.response?.status === 401 || err.response?.status === 403) {
+            	cookies.delete('token', { path: '/' });
+            	throw redirect(303, '/login');
+        	}
 
 			return fail(500, {
 				message: 'Search failed',

@@ -1,10 +1,18 @@
 import type { PageServerLoad } from './$types';
-import apiClient from '$lib/server/api-client.server';
 import { error } from '@sveltejs/kit';
+import { redirect } from '@sveltejs/kit';
+import apiClient, { withAuth } from '$lib/server/api-client.server'
 
-export const load: PageServerLoad = async ({ params }) => {
+
+export const load: PageServerLoad = async ({ params, cookies }) => {
+	const token = cookies.get('token');
+	
+	if (!token) {
+		throw redirect(303, '/login');
+	}
+
 	try {
-		const res = await apiClient.get(`/articles/${params.articleId}`);
+		const res = await apiClient.get(`/articles/${params.articleId}`, withAuth(token));
 		const a = res.data.data;
 
 		return {
@@ -21,7 +29,6 @@ export const load: PageServerLoad = async ({ params }) => {
 				published_at: a.published_at,
 				paper_url: a.full_paper_url,
 
-				// ✅ ใส่อันนี้เข้าไป
 				status: a.status
 			},
 
@@ -29,8 +36,16 @@ export const load: PageServerLoad = async ({ params }) => {
 			issue: a.issue ?? null
 		};
 
-	} catch (err) {
-		console.error(err);
-		throw error(404, 'Article not found');
+	} catch (err: any) {
+		if (err.response?.status === 401 || err.response?.status === 403) {
+			cookies.delete('token', { path: '/' });
+			throw redirect(303, '/login');
+		}
+		
+		if (err.response?.status === 404) {
+			throw error(404, 'Article not found');
+		}
+		
+		throw err;
 	}
 };
