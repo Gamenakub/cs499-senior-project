@@ -345,39 +345,21 @@ class ArticleRepository
         ', compact('from', 'to'));
     }
 
-    public function getBySyncStatus($status)
+    public function getBySyncStatus($journalApiId, $status)
     {
         return $this->client->run('
         MATCH (a:Article)
         WHERE a.sync_status = $status
+        AND a.journal_api_id = $journalApiId
 
-        OPTIONAL MATCH (a)<-[r:writes]-(au:Author)
-        OPTIONAL MATCH (i:Issue)-[:containsArticle]->(a)
-        OPTIONAL MATCH (i)<-[:hasIssue]-(j:Journal)
-
-        WITH a,
-        i.id AS issue_id,
-        i.name_th AS issue_name_th,
-        i.name_en AS issue_name_en,
-
-        j.id AS journal_id,
-        j.name_th AS journal_name_th,
-        j.name_en AS journal_name_en,
-
-        collect({
-            id: au.id,
-            name: au.name,
-            language: au.language,
-            order: r.order
-        }) as authors
-
-        RETURN a,
-        issue_id, issue_name_th, issue_name_en,
-        journal_id, journal_name_th, journal_name_en,
-        authors
-
-        ORDER BY a.published_at DESC
-    ', ['status' => $status]);
+        RETURN
+            a.article_id AS article_id,
+            a.article_url AS article_url,
+            a.keywords AS keywords
+    ', [
+            'status' => $status,
+            'journalApiId' => $journalApiId,
+        ]);
     }
 
     public function getByVolume($journal, $volume)
@@ -416,5 +398,16 @@ class ArticleRepository
     ', compact('journal', 'volume'));
 
 
+    }
+
+    public function markArticlesDone(array $ids)
+    {
+        $this->client->run('
+        MATCH (a:Article)
+        WHERE a.article_id IN $ids
+        SET a.sync_status = "done"
+    ', [
+            'ids' => $ids
+        ]);
     }
 }

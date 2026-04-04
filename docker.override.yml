@@ -3,7 +3,7 @@ services:
     networks:
       - shared-network
     environment:
-      - PYTHON_API_URL=http://python-api:8001
+      - PYTHON_API_URL=http://python-api:8000
 
   python-api:
     networks:

@@ -56,6 +56,7 @@ def analyze(articles: List[Article]):
 
     results = []
     CHUNK_SIZE = 5
+    print(articles)
 
     for i in range(0, len(articles), CHUNK_SIZE):
 
