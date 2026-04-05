@@ -55,6 +55,25 @@ class Neo4jClient:
             result = session.run(query, labels=labels).data()
             return [r["label"] for r in result]
 
+    def filter_child_topics(self, labels: List[str]):
+        query = """
+        UNWIND $labels AS lbl
+        MATCH (t:Topic)
+        WHERE toLower(t.rdfs__label) = toLower(lbl)
+        WITH collect(t) AS nodes
+        UNWIND nodes AS n
+        WITH n, nodes
+        WHERE NOT EXISTS {
+            MATCH (n)-[:superTopicOf*1..]->(child:Topic)
+            WHERE child IN nodes
+        }
+        RETURN n.rdfs__label AS label
+        """
+        with self.driver.session() as session:
+            result = session.run(query, labels=labels).data()
+            return [r["label"] for r in result]
+
+
     def get_existing_article_topics(self, article_url: str) -> Set[str]:
         query = """
         MATCH (a:Article {article_url: $url})<-[:topicOf]-(t:Topic)
