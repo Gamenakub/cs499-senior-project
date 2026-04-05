@@ -178,27 +178,18 @@ def analyze_topics(payload: Dict[str, Any]):
 def expand_single_keyword(keyword: str, prompt_template: str, key_manager):
     prompt = prompt_template.format(keyphrase=keyword)
 
-    print("\n  🔵 [EXPAND] INPUT:", keyword)
-
-    print("  CALLING LLM...")
     response = safe_generate_json(prompt, key_manager)
-    print("  LLM DONE")
 
     if response is None:
-        print("  ❌ EXPAND FAILED (None)")
         return []
 
     if isinstance(response, list):
-        expanded = [
+        return [
             k.strip().lower()
             for k in response[:5]
             if isinstance(k, str)
         ]
 
-        print("  🟢 EXPANDED TERMS:", expanded)
-        return expanded
-
-    print("  ❌ EXPAND INVALID FORMAT:", response)
     return []
 
 def map_article_topics_full(
@@ -211,14 +202,9 @@ def map_article_topics_full(
 ):
     mapped_topics: Set[str] = set()
 
-    print("\n==============================")
-    print(f"ARTICLE: {article.article_id}")
-    print("==============================")
-
     existing_topics = neo4j.get_existing_article_topics(
         article.article_url
     )
-    print("EXISTING TOPICS:", existing_topics)
 
     keywords = extract_keywords(
         article,
@@ -226,26 +212,14 @@ def map_article_topics_full(
         key_manager
     )
 
-    print("\n[EXTRACT KEYWORDS]")
-    print(keywords)
-
     if not keywords:
         return [], []
 
-    # ------------------------
-    # KEYWORD MATCHING
-    # ------------------------
     for kw in keywords:
-        print(f"\n--- KEYWORD: {kw} ---")
-
         emb = model.encode([kw])[0]
         results = neo4j.search_similar_topics(emb.tolist())
 
         matched = False
-
-        print("Top candidates:")
-        for r in results[:5]:
-            print(f"  -> {r['label']} | score={r['score']:.4f}")
 
         for r in results:
             if r["score"] >= 0.9:
@@ -254,21 +228,13 @@ def map_article_topics_full(
                     r["label"]
                 )
 
-                print(f"  ✅ MATCHED: {kw} → {resolved} ({r['score']:.4f})")
-
                 if resolved.lower() in existing_topics:
-                    print("  ⛔ SKIP (already exists)")
                     continue
 
                 mapped_topics.add(resolved)
                 matched = True
 
-        # ------------------------
-        # EXPANSION
-        # ------------------------
         if not matched:
-            print(f"  ⚠️ NO DIRECT MATCH → EXPAND: {kw}")
-
             expanded_terms = expand_single_keyword(
                 kw,
                 prompt_template=expand_prompt,
@@ -276,18 +242,10 @@ def map_article_topics_full(
             )
 
             for ex in expanded_terms:
-                print(f"\n    🔶 EXPANDED TERM: {ex}")
-
                 emb_ex = model.encode([ex])[0]
                 results_ex = neo4j.search_similar_topics(
                     emb_ex.tolist()
                 )
-
-                print("    Candidates:")
-                for r in results_ex[:5]:
-                    print(f"      -> {r['label']} | score={r['score']:.4f}")
-
-                found_expand_match = False
 
                 for r in results_ex:
                     if r["score"] >= 0.9:
@@ -296,22 +254,10 @@ def map_article_topics_full(
                             r["label"]
                         )
 
-                        print(f"      ✅ MATCHED (EXPAND): {ex} → {resolved} ({r['score']:.4f})")
-
                         if resolved.lower() in existing_topics:
-                            print("      ⛔ SKIP (already exists)")
                             continue
 
                         mapped_topics.add(resolved)
-                        found_expand_match = True
-
-                if not found_expand_match:
-                    print(f"      ❌ NO MATCH FROM EXPAND: {ex}")
-
-    # ------------------------
-    # SUBJECT MATCHING
-    # ------------------------
-    print("\n[SUBJECT MATCHING]")
 
     for subj in article.subject or []:
 
@@ -319,14 +265,8 @@ def map_article_topics_full(
         if not subj:
             continue
 
-        print(f"\n--- SUBJECT: {subj} ---")
-
         emb = model.encode([subj])[0]
         results = neo4j.search_similar_topics(emb.tolist())
-
-        print("Top candidates:")
-        for r in results[:5]:
-            print(f"  -> {r['label']} | score={r['score']:.4f}")
 
         for r in results:
             if r["score"] >= 0.9:
@@ -335,27 +275,14 @@ def map_article_topics_full(
                     r["label"]
                 )
 
-                print(f"  ✅ MATCHED (SUBJECT): {subj} → {resolved} ({r['score']:.4f})")
-
                 if resolved.lower() in existing_topics:
-                    print("  ⛔ SKIP (already exists)")
                     continue
 
                 mapped_topics.add(resolved)
 
-    # ------------------------
-    # FINAL FILTER
-    # ------------------------
     if mapped_topics:
-        print("\n[BEFORE FILTER]", mapped_topics)
-
         mapped_topics = set(
             neo4j.filter_child_topics(list(mapped_topics))
         )
-
-        print("[AFTER FILTER]", mapped_topics)
-
-    print("\n[FINAL TOPICS]", mapped_topics)
-    print("==============================\n")
 
     return list(mapped_topics), keywords

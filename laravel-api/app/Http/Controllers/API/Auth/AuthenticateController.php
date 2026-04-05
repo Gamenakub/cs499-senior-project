@@ -24,7 +24,7 @@ class AuthenticateController extends Controller
         }
 
         if ($user->status === UserStatus::BANNED) {
-            return response()->json(['message' => "You're banned"], 401);
+            return response()->json(['message' => "You are banned"], 401);
         }
 
         $token = $user->createToken('auth_token', [$user->role])->plainTextToken;
