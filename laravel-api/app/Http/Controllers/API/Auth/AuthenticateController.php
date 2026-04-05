@@ -23,6 +23,10 @@ class AuthenticateController extends Controller
             return response()->json(['message' => 'Invalid Credentials'], 401);
         }
 
+        if ($user->status === UserStatus::BANNED) {
+            return response()->json(['message' => "You're banned"], 401);
+        }
+
         $token = $user->createToken('auth_token', [$user->role])->plainTextToken;
 
         return response()->json([
@@ -59,5 +63,9 @@ class AuthenticateController extends Controller
         ]);
 
         $user->sendEmailVerificationNotification();
+
+        return response()->json([
+            'message' => 'Register successfully'
+        ]);
     }
 }
