@@ -58,12 +58,6 @@ class AuthenticateController extends Controller
             'status' => UserStatus::ACTIVE,
         ]);
 
-        $token = $user->createToken('auth_token', [$user->role])->plainTextToken;
-
-        return response()->json([
-            'message' => 'User registered successfully',
-            'token' => $token,
-            'user' => $user
-        ], 201);
+        $user->sendEmailVerificationNotification();
     }
 }

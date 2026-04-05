@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\API\EmailVerificationController;
 use App\Http\Controllers\API\SearchSessionController;
 use App\Http\Controllers\API\UserArticleCollectionController;
 use App\Http\Controllers\API\UserController;
+use App\Models\User;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
@@ -11,6 +14,7 @@ use App\Http\Controllers\API\Auth\AuthenticateController;
 use App\Http\Controllers\API\JournalApiController;
 use App\Http\Controllers\API\JournalController;
 use App\Http\Controllers\API\ArticleController;
+use Illuminate\Support\Facades\URL;
 
 Route::as('api.')->group(function () {
 
@@ -25,7 +29,7 @@ Route::as('api.')->group(function () {
 });
 
 
-Route::middleware(['auth:sanctum'])->as('api.')->group(function () {
+Route::middleware(['auth:sanctum', 'verified'])->as('api.')->group(function () {
     Route::get('journals', [JournalController::class, 'index'])->name('journals.index');
     Route::get('journals/{journal}', [JournalController::class, 'show'])->name('journals.show');
     Route::get('/me', function (Request $request) {
@@ -111,3 +115,12 @@ Route::middleware(['auth:sanctum'])->as('api.')->group(function () {
 });
 
 Broadcast::routes(['middleware' => ['auth:sanctum']]);
+
+Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->middleware(['signed'])
+    ->name('verification.verify');
+
+Route::middleware(['auth:sanctum'])->group(function () {
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
+        ->middleware('throttle:6,1');
+});
