@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\API\SearchSessionController;
 use App\Http\Controllers\API\UserArticleCollectionController;
+use App\Http\Controllers\API\UserController;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
@@ -20,8 +21,7 @@ Route::as('api.')->group(function () {
     })->name('root');
 
     Route::post('login', [AuthenticateController::class, 'login'])->name('login');
-
-
+    Route::post('/register', [AuthenticateController::class, 'register']);
 });
 
 
@@ -103,6 +103,11 @@ Route::middleware(['auth:sanctum'])->as('api.')->group(function () {
     );
     Route::get('journal-apis/{id}/progress', [JournalApiController::class, 'progress']);
     Route::delete('revoke', [AuthenticateController::class, 'revoke'])->name('user.revoke');
+
+    Route::get('/users', [UserController::class, 'index']);
+    Route::get('/users/{user}', [UserController::class, 'show']);
+
+    Route::patch('/users/{user}/toggle-ban', [UserController::class, 'toggleBan']);
 });
 
 Broadcast::routes(['middleware' => ['auth:sanctum']]);
