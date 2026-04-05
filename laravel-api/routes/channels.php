@@ -1,0 +1,12 @@
+<?php
+
+use Illuminate\Support\Facades\Broadcast;
+
+Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
+    return (int) $user->id === (int) $id;
+});
+
+Broadcast::channel('journal-sync.{id}', function ($user) {
+    return $user->isUser();
+}, ['guards' => ['sanctum']]);
+

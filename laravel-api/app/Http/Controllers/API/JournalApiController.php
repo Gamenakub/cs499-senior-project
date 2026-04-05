@@ -7,14 +7,39 @@ use App\Http\Requests\JournalApiRequest;
 use App\Http\Resources\JournalApiResource;
 use App\Jobs\FetchArticlesJob\SyncJournalJob;
 use App\Models\JournalApi;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 
 class JournalApiController extends Controller
 {
+
     public function index()
     {
-        Gate::authorize('viewAny', JournalApi::class);
-        return JournalApiResource::collection(JournalApi::all());
+        $apis = JournalApi::query()->get();
+
+        $apis = $apis->map(function ($api) {
+
+            $done = Cache::get("sync_done_{$api->id}", 0);
+            $total = Cache::get("sync_total_{$api->id}", 0);
+            $stage = Cache::get("sync_stage_{$api->id}");
+            $message = Cache::get("sync_message_{$api->id}");
+            $progress = $total > 0
+                ? round(($done / $total) * 100, 2)
+                : 0;
+
+            return [
+                ...$api->toArray(),
+                'progress' => $progress,
+                'done' => $done,
+                'total' => $total,
+                'stage' => $stage,
+                'message' => $message,
+            ];
+        });
+
+        return response()->json([
+            'data' => $apis
+        ]);
     }
 
     public function store(JournalApiRequest $request)
@@ -51,6 +76,18 @@ class JournalApiController extends Controller
 
         return response()->json([
             'message' => 'sync started'
+        ]);
+    }
+
+    public function progress($id)
+    {
+        $done = Cache::get("sync_done_$id", 0);
+        $total = Cache::get("sync_total_$id", 0);
+
+        return response()->json([
+            'done' => $done,
+            'total' => $total,
+            'progress' => $total > 0 ? round(($done / $total) * 100, 2) : 0,
         ]);
     }
 }

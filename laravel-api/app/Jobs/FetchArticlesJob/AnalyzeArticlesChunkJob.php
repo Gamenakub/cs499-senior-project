@@ -10,6 +10,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
+use App\Events\SyncProgressUpdated;
 
 class AnalyzeArticlesChunkJob implements ShouldQueue
 {
@@ -62,6 +64,25 @@ class AnalyzeArticlesChunkJob implements ShouldQueue
 
         if (!empty($processedIds)) {
             $repo->markArticlesDone($processedIds);
+
+            $done = Cache::increment(
+                "sync_done_{$this->journalApiId}",
+                count($processedIds)
+            );
+
+            $total = Cache::get("sync_total_{$this->journalApiId}", 1);
+
+            $progress = round(($done / $total) * 100, 2);
+
+            broadcast(new SyncProgressUpdated(
+                $this->journalApiId,
+                'processing',
+                $progress,
+                "กำลังประมวลผล {$done}/{$total}"
+            ));
+
+            Cache::put("sync_stage_{$this->journalApiId}", 'processing');
+            Cache::put("sync_message_{$this->journalApiId}", "กำลังประมวลผล {$done}/{$total}");
         }
     }
 }

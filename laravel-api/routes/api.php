@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\API\SearchSessionController;
 use App\Http\Controllers\API\UserArticleCollectionController;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 
@@ -100,6 +101,8 @@ Route::middleware(['auth:sanctum'])->as('api.')->group(function () {
         '/articles/is-favorite',
         [UserArticleCollectionController::class, 'checkFavorites']
     );
-
+    Route::get('journal-apis/{id}/progress', [JournalApiController::class, 'progress']);
     Route::delete('revoke', [AuthenticateController::class, 'revoke'])->name('user.revoke');
 });
+
+Broadcast::routes(['middleware' => ['auth:sanctum']]);

@@ -1,11 +1,58 @@
 <script lang="ts">
   import { invalidateAll } from '$app/navigation';
+  import { onMount, onDestroy } from 'svelte';
+  import { getEcho } from '$lib/broadcasting/echo';
 
-  export let data;
-  export let form;
+  let { data, form } = $props();
 
-  let { apis } = data;
+  let apis = $state(data.apis);
   let loadingId: string | null = null;
+
+  let echoInstance: any = null;
+
+  onMount(() => {
+    echoInstance = getEcho();
+    if (!echoInstance) return;
+
+    apis.forEach((api) => {
+      echoInstance
+        .private(`journal-sync.${api.id}`)
+        .listen('.SyncProgressUpdated', (e) => {
+
+          const i = apis.findIndex(a => a.id === api.id);
+          if (i === -1) return;
+
+          if (e.progress >= 100) {
+            apis[i] = {
+              ...apis[i],
+              progress: 100,
+              message: e.message,
+              stage: e.stage
+            };
+
+            setTimeout(() => {
+              invalidateAll();
+            }, 1000);
+            return;
+          }
+
+          apis[i] = {
+            ...apis[i],
+            progress: e.progress,
+            message: e.message,
+            stage: e.stage
+          };
+        });
+    });
+  });
+
+  onDestroy(() => {
+    if (!echoInstance) return;
+
+    apis.forEach((api) => {
+      echoInstance.leaveChannel(`journal-sync.${api.id}`);
+    });
+  });
 
   async function handleSubmit(event: SubmitEvent, id: string) {
     event.preventDefault();
@@ -20,28 +67,22 @@
         body: new FormData(formEl)
       });
 
-      console.log('STATUS:', res.status);
-
       let result;
 
       try {
         result = await res.json();
-      } catch (e) {
-        console.error('Not JSON response');
+      } catch {
         result = null;
       }
 
-      console.log('RESULT:', result);
-
-      if (!res.ok) {
-        alert(result?.message || 'Something went wrong');
-        return;
-      }
-
-      if (result?.message) {
-        alert(result.message);
-      } else {
-        alert('Sync completed');
+      const i = apis.findIndex(a => a.id === id);
+      if (i !== -1) {
+        apis[i] = {
+          ...apis[i],
+          stage: 'starting',
+          progress: 0,
+          message: 'กำลังเริ่มต้น...'
+        };
       }
 
     } catch (err) {
@@ -49,7 +90,6 @@
       alert('Request failed');
     } finally {
       loadingId = null;
-      await invalidateAll();
     }
   }
 </script>
@@ -104,7 +144,8 @@
 
           <td class="px-6 py-4 text-right">
 
-            {#if api.sync_status === 'done'}
+            <!-- ✅ DONE -->
+            {#if api.sync_status === 'done' || api.stage === 'done'}
               <a
                 href={`/journal-apis/${api.id}/articles`}
                 class="inline-flex items-center justify-center
@@ -114,6 +155,22 @@
                 Results
               </a>
 
+            <!-- ✅ กำลังทำ (มี stage เท่านั้นถึงจะแสดง) -->
+            {:else if api.stage}
+              <div class="w-28">
+                <div class="text-xs text-gray-500">
+                  {api.message ?? 'กำลังทำ...'}
+                </div>
+
+                <div class="w-full bg-gray-200 rounded h-2 mt-1">
+                  <div
+                    class="bg-blue-500 h-2 rounded transition-all"
+                    style="width: {api.progress ?? 0}%"
+                  />
+                </div>
+              </div>
+
+            <!-- ✅ ยังไม่เคยกด -->
             {:else}
               <form
                 method="POST"

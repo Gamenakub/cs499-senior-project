@@ -8,6 +8,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Bus;
 use App\Repositories\ArticleRepository;
+use Illuminate\Support\Facades\Cache;
 
 class AnalyzeTopicsJob implements ShouldQueue
 {
@@ -37,6 +38,11 @@ class AnalyzeTopicsJob implements ShouldQueue
         if (empty($articles)) {
             return;
         }
+
+        $total = count($articles);
+
+        Cache::put("sync_total_{$this->journalApiId}", $total);
+        Cache::put("sync_done_{$this->journalApiId}", 0);
 
         $chunks = array_chunk($articles, 10);
 

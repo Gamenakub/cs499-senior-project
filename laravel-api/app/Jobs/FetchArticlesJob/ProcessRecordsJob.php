@@ -2,6 +2,7 @@
 
 namespace App\Jobs\FetchArticlesJob;
 
+use App\Events\SyncProgressUpdated;
 use App\Models\JournalApi;
 use App\Services\ArticleService;
 use Illuminate\Bus\Queueable;
@@ -25,6 +26,15 @@ class ProcessRecordsJob implements ShouldQueue
      */
     public function handle(ArticleService $service)
     {
+        broadcast(new SyncProgressUpdated(
+            $this->journalApiId,
+            'cleaning',
+            0,
+            'กำลังทำความสะอาดข้อมูล'
+        ));
+        Cache::put("sync_stage_{$this->journalApiId}", 'cleaning');
+        Cache::put("sync_message_{$this->journalApiId}", 'กำลังทำความสะอาดข้อมูล');
+
         $journalApi = JournalApi::findOrFail($this->journalApiId);
 
         $raw = Cache::get("sync_raw_{$journalApi->id}", []);

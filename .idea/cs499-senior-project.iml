@@ -6,6 +6,8 @@
       <sourceFolder url="file://$MODULE_DIR$/laravel-api/database/factories" isTestSource="false" packagePrefix="Database\Factories\" />
       <sourceFolder url="file://$MODULE_DIR$/laravel-api/database/seeders" isTestSource="false" packagePrefix="Database\Seeders\" />
       <sourceFolder url="file://$MODULE_DIR$/laravel-api/tests" isTestSource="true" packagePrefix="Tests\" />
+      <sourceFolder url="file://$MODULE_DIR$/laravel-api/tests/Feature" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/laravel-api/tests/Unit" isTestSource="true" />
       <excludeFolder url="file://$MODULE_DIR$/storage/app" />
       <excludeFolder url="file://$MODULE_DIR$/storage/framework" />
       <excludeFolder url="file://$MODULE_DIR$/vendor/brianium/paratest" />
@@ -145,6 +147,20 @@
       <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/php-http/discovery" />
       <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/php-http/message" />
       <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/stefanak-michal/bolt" />
+      <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/clue/redis-protocol" />
+      <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/clue/redis-react" />
+      <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/evenement/evenement" />
+      <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/laravel/reverb" />
+      <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/paragonie/sodium_compat" />
+      <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/pusher/pusher-php-server" />
+      <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/ratchet/rfc6455" />
+      <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/react/cache" />
+      <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/react/dns" />
+      <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/react/event-loop" />
+      <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/react/promise" />
+      <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/react/promise-timer" />
+      <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/react/socket" />
+      <excludeFolder url="file://$MODULE_DIR$/laravel-api/vendor/react/stream" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

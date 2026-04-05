@@ -2,6 +2,7 @@
 
 namespace App\Jobs\FetchArticlesJob;
 
+use App\Events\SyncProgressUpdated;
 use App\Models\JournalApi;
 use App\Services\ArticleService;
 use Illuminate\Bus\Queueable;
@@ -33,5 +34,16 @@ class FinalizeSyncJob implements ShouldQueue
         Cache::forget("sync_raw_{$this->journalApiId}");
         Cache::forget("sync_processed_{$this->journalApiId}");
         Cache::forget("sync_ids_{$this->journalApiId}");
+        Cache::forget("sync_total_{$this->journalApiId}");
+        Cache::forget("sync_done_{$this->journalApiId}");
+        Cache::forget("sync_stage_{$this->journalApiId}");
+        Cache::forget("sync_message_{$this->journalApiId}");
+
+        broadcast(new SyncProgressUpdated(
+            $this->journalApiId,
+            'done',
+            100,
+            'เสร็จเรียบร้อย'
+        ));
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Jobs\FetchArticlesJob;
 
+use App\Events\SyncProgressUpdated;
 use App\Models\JournalApi;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -18,6 +19,15 @@ class FetchOaiRecordsJob implements ShouldQueue
 
     public function handle()
     {
+        broadcast(new SyncProgressUpdated(
+            $this->journalApiId,
+            'fetching',
+            0,
+            'กำลังดึงข้อมูลจาก OAI'
+        ));
+
+        Cache::put("sync_stage_{$this->journalApiId}", 'fetching');
+        Cache::put("sync_message_{$this->journalApiId}", 'กำลังดึงข้อมูลจาก OAI');
         $journalApi = JournalApi::findOrFail($this->journalApiId);
 
         $records = [];

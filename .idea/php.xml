@@ -284,6 +284,20 @@
       <path value="$PROJECT_DIR$/laravel-api/vendor/laudis/typed-enum" />
       <path value="$PROJECT_DIR$/laravel-api/vendor/phpdocumentor/reflection-docblock" />
       <path value="$PROJECT_DIR$/laravel-api/vendor/phpdocumentor/type-resolver" />
+      <path value="$PROJECT_DIR$/laravel-api/vendor/react/stream" />
+      <path value="$PROJECT_DIR$/laravel-api/vendor/react/promise-timer" />
+      <path value="$PROJECT_DIR$/laravel-api/vendor/react/cache" />
+      <path value="$PROJECT_DIR$/laravel-api/vendor/ratchet/rfc6455" />
+      <path value="$PROJECT_DIR$/laravel-api/vendor/paragonie/sodium_compat" />
+      <path value="$PROJECT_DIR$/laravel-api/vendor/evenement/evenement" />
+      <path value="$PROJECT_DIR$/laravel-api/vendor/clue/redis-react" />
+      <path value="$PROJECT_DIR$/laravel-api/vendor/clue/redis-protocol" />
+      <path value="$PROJECT_DIR$/laravel-api/vendor/laravel/reverb" />
+      <path value="$PROJECT_DIR$/laravel-api/vendor/pusher/pusher-php-server" />
+      <path value="$PROJECT_DIR$/laravel-api/vendor/react/dns" />
+      <path value="$PROJECT_DIR$/laravel-api/vendor/react/event-loop" />
+      <path value="$PROJECT_DIR$/laravel-api/vendor/react/socket" />
+      <path value="$PROJECT_DIR$/laravel-api/vendor/react/promise" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="8.2">
@@ -291,6 +305,11 @@
   </component>
   <component name="PhpStanOptionsConfiguration">
     <option name="transferred" value="true" />
+  </component>
+  <component name="PhpUnit">
+    <phpunit_settings>
+      <PhpUnitSettings configuration_file_path="$PROJECT_DIR$/laravel-api/phpunit.xml" custom_loader_path="$PROJECT_DIR$/laravel-api/vendor/autoload.php" paratest_path="$PROJECT_DIR$/laravel-api/vendor/bin/paratest_for_phpstorm" use_configuration_file="true" />
+    </phpunit_settings>
   </component>
   <component name="PsalmOptionsConfiguration">
     <option name="transferred" value="true" />

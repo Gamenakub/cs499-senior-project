@@ -27,6 +27,15 @@ class UserSeeder extends Seeder
                 'last_login' => Carbon::create(2025, 12, 10, 12, 0, 0),
             ],
             [
+                'name' => 'Admin',
+                'email' => 'admin2@test.com',
+                'role' => UserRole::ADMIN,
+                'status' => UserStatus::ACTIVE,
+                'password' => Hash::make('password'),
+                'created_at' => Carbon::create(2025, 12, 10, 9, 0, 0),
+                'last_login' => Carbon::create(2025, 12, 10, 12, 0, 0),
+            ],
+            [
                 'name' => 'Test User',
                 'email' => 'user@test.com',
                 'role' => UserRole::USER,
