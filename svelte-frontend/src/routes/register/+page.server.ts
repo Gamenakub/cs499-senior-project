@@ -35,6 +35,6 @@ export const actions: Actions = {
             });
         }
 
-        throw redirect(303, '/email-verify?already=0');
+        throw redirect(303, '/email-verified?already=0');
     }
 };
