@@ -7,6 +7,6 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
 });
 
 Broadcast::channel('journal-sync.{id}', function ($user) {
-    return $user->isUser();
+    return $user->isAdmin();
 }, ['guards' => ['sanctum']]);
 
