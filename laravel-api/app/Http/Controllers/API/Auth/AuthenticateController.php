@@ -35,8 +35,8 @@ class AuthenticateController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'role' => $user->role,
-            ],
-            'is_verified' => $user->hasVerifiedEmail() ? "true" : "false"
+                'is_verified' => $user->hasVerifiedEmail() ? "true" : "false"
+            ]
         ]);
     }
 
