@@ -29,9 +29,12 @@ export const actions: Actions = {
             });
 
         } catch (err: any) {
+            if (err.response?.status === 401 && err.response?.data?.message === 'You are banned') {
+                return fail(403, { message: 'Your account has been banned. Please contact support for more information.' });
+            }
             return fail(401, { message: 'The email or password is incorrect.' });
         }
-
+        
         throw redirect(303, '/journals');
     }
 };
