@@ -7,6 +7,7 @@ use App\Models\ArticleClassification;
 use App\Models\JournalApi;
 use App\Repositories\ArticleRepository;
 use App\Helpers\ArticleMapper;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -83,26 +84,29 @@ class ArticleService
     }
     public function find($id)
     {
-        $record = $this->repo->findById($id);
-        if (!$record) return null;
+        return Cache::remember("article:{$id}", 600, function () use ($id) {
+            Log::info("🔥 CACHE MISS: {$id}");
+            $record = $this->repo->findById($id);
+            if (!$record) return null;
 
-        $article = $record->get('a')->getProperties()->toArray();
+            $article = $record->get('a')->getProperties()->toArray();
 
-        $article['authors'] = $record->get('authors')->toArray();
+            $article['authors'] = $record->get('authors')->toArray();
 
-        $article['issue'] = [
-            'id' => $record->get('issue_id'),
-            'name_th' => $record->get('issue_name_th'),
-            'name_en' => $record->get('issue_name_en'),
-        ];
+            $article['issue'] = [
+                'id' => $record->get('issue_id'),
+                'name_th' => $record->get('issue_name_th'),
+                'name_en' => $record->get('issue_name_en'),
+            ];
 
-        $article['journal'] = [
-            'id' => $record->get('journal_id'),
-            'name_th' => $record->get('journal_name_th'),
-            'name_en' => $record->get('journal_name_en'),
-        ];
+            $article['journal'] = [
+                'id' => $record->get('journal_id'),
+                'name_th' => $record->get('journal_name_th'),
+                'name_en' => $record->get('journal_name_en'),
+            ];
 
-        return ArticleMapper::map($article);
+            return ArticleMapper::map($article);
+        });
     }
 
     public function findMany(array $ids)

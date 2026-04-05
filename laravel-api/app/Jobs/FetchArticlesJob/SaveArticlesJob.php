@@ -31,8 +31,8 @@ class SaveArticlesJob implements ShouldQueue
             0,
             'กำลังจัดเก็บข้อมูลก่อนการประมวลผล'
         ));
-        Cache::put("sync_stage_{$this->journalApiId}", 'fetching');
-        Cache::put("sync_message_{$this->journalApiId}", 'กำลังจัดเก็บข้อมูลก่อนการประมวลผล');
+        Cache::put("sync_stage_{$this->journalApiId}", 'fetching', now()->addMinutes(30));
+        Cache::put("sync_message_{$this->journalApiId}", 'กำลังจัดเก็บข้อมูลก่อนการประมวลผล', now()->addMinutes(30));
 
         $journalApi = JournalApi::findOrFail($this->journalApiId);
 

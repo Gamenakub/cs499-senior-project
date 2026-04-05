@@ -32,8 +32,8 @@ class ProcessRecordsJob implements ShouldQueue
             0,
             'กำลังทำความสะอาดข้อมูล'
         ));
-        Cache::put("sync_stage_{$this->journalApiId}", 'cleaning');
-        Cache::put("sync_message_{$this->journalApiId}", 'กำลังทำความสะอาดข้อมูล');
+        Cache::put("sync_stage_{$this->journalApiId}", 'cleaning', now()->addMinutes(30));
+        Cache::put("sync_message_{$this->journalApiId}", 'กำลังทำความสะอาดข้อมูล', now()->addMinutes(30));
 
         $journalApi = JournalApi::findOrFail($this->journalApiId);
 

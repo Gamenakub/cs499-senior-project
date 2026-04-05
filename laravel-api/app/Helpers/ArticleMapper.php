@@ -35,7 +35,6 @@ class ArticleMapper
         $authors = array_values($grouped);
 
         return [
-            // 🔹 journal (encapsulate)
             'journal' => [
                 'id' => $article['journal']['id'] ?? null,
                 'name' => [

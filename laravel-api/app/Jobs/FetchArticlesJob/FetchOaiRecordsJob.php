@@ -26,8 +26,8 @@ class FetchOaiRecordsJob implements ShouldQueue
             'กำลังดึงข้อมูลจาก OAI'
         ));
 
-        Cache::put("sync_stage_{$this->journalApiId}", 'fetching');
-        Cache::put("sync_message_{$this->journalApiId}", 'กำลังดึงข้อมูลจาก OAI');
+        Cache::put("sync_stage_{$this->journalApiId}", 'fetching', now()->addMinutes(30));
+        Cache::put("sync_message_{$this->journalApiId}", 'กำลังดึงข้อมูลจาก OAI', now()->addMinutes(30));
         $journalApi = JournalApi::findOrFail($this->journalApiId);
 
         $records = [];
@@ -85,6 +85,6 @@ class FetchOaiRecordsJob implements ShouldQueue
 
         } while ($resumptionToken);
 
-        Cache::put("sync_raw_{$journalApi->id}", $records, now()->addHours(2));
+        Cache::put("sync_raw_{$journalApi->id}", $records, now()->addMinutes(30));
     }
 }

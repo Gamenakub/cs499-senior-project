@@ -41,8 +41,8 @@ class AnalyzeTopicsJob implements ShouldQueue
 
         $total = count($articles);
 
-        Cache::put("sync_total_{$this->journalApiId}", $total);
-        Cache::put("sync_done_{$this->journalApiId}", 0);
+        Cache::put("sync_total_{$this->journalApiId}", $total, now()->addMinutes(30));
+        Cache::put("sync_done_{$this->journalApiId}", 0, now()->addMinutes(30));
 
         $chunks = array_chunk($articles, 10);
 

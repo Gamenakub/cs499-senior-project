@@ -81,8 +81,8 @@ class AnalyzeArticlesChunkJob implements ShouldQueue
                 "กำลังประมวลผล {$done}/{$total}"
             ));
 
-            Cache::put("sync_stage_{$this->journalApiId}", 'processing');
-            Cache::put("sync_message_{$this->journalApiId}", "กำลังประมวลผล {$done}/{$total}");
+            Cache::put("sync_stage_{$this->journalApiId}", 'processing', now()->addMinutes(30));
+            Cache::put("sync_message_{$this->journalApiId}", "กำลังประมวลผล {$done}/{$total}", now()->addMinutes(30));
         }
     }
 }

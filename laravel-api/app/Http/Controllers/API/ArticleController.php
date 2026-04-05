@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\JournalApi;
 use App\Services\ArticleService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class ArticleController extends Controller
 {
@@ -34,6 +36,8 @@ class ArticleController extends Controller
     {
         $service->updateStatus($id, $request->input('status'));
 
+        Cache::forget("article:{$id}");
+
         return response()->json(['message' => 'updated']);
     }
 
@@ -47,6 +51,8 @@ class ArticleController extends Controller
     public function toggle(string $id, ArticleService $service)
     {
         $status = $service->toggleStatus($id);
+
+        Cache::forget("article:{$id}");
 
         return response()->json([
             'message' => 'status updated',
