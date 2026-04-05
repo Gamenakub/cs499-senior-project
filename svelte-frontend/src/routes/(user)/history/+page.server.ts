@@ -2,6 +2,10 @@ import type { PageServerLoad } from './$types';
 import apiClient, { withAuth } from '$lib/server/api-client.server';
 import { redirect } from '@sveltejs/kit';
 
+function joinLang(obj: any) {
+  return obj?.en || obj?.th || '-';
+}
+
 export const load: PageServerLoad = async ({ url, cookies }) => {
   const token = cookies.get('token');
 
@@ -27,6 +31,7 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
     const histories = response.data?.data ?? [];
     const meta = response.data?.meta ?? null;
 
+    // 👉 extract journal ids
     const journalIds = [
       ...new Set(
         histories
@@ -35,36 +40,73 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
       )
     ];
 
+    // 👉 fetch journals
     const journalResponses = await Promise.allSettled(
-      journalIds.map((id) => apiClient.get(`/journals/${id}`, withAuth(token)))
+      journalIds.map((id) =>
+        apiClient.get(`/journals/${id}`, withAuth(token))
+      )
     );
 
     const journalMap: Record<string, any> = {};
 
     for (const res of journalResponses) {
-      if (res.status === 'fulfilled' && res.value?.data) {
-        journalMap[res.value.data.id] = res.value.data;
+      if (res.status === 'fulfilled') {
+        const j = res.value?.data;
+        if (j?.id) {
+          journalMap[j.id] = j;
+        }
       }
     }
 
+    const enrichedHistories = histories.map((h) => {
+      const p = h.payload || {};
+      const journal = journalMap[p.journal_id];
+
+      let journalName = null;
+      let issueName = null;
+
+      if (journal) {
+        journalName = joinLang(journal.name);
+
+        if (p.issue_id) {
+          const issue = journal.issues?.find(
+            (i: any) => i.id === p.issue_id
+          );
+          if (issue) {
+            issueName = joinLang(issue.name);
+          }
+        }
+      }
+
+      return {
+        ...h,
+        display: {
+          query: p.query ?? null,
+          journalName,
+          issueName,
+          yearFrom: p.year_from ?? null,
+          yearTo: p.year_to ?? null,
+          authors: p.authors ?? []
+        }
+      };
+    });
+
     return {
-      histories,
+      histories: enrichedHistories,
       meta,
-      journalMap,
       page,
       pageSize
     };
 
   } catch (err: any) {
     if (err.response?.status === 401 || err.response?.status === 403) {
-        cookies.delete('token', { path: '/' });
-        throw redirect(303, '/login');
+      cookies.delete('token', { path: '/' });
+      throw redirect(303, '/login');
     }
 
     return {
       histories: [],
       meta: null,
-      journalMap: {},
       page: 1,
       pageSize: 10
     };
