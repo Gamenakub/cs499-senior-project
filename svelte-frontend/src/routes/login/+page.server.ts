@@ -28,11 +28,20 @@ export const actions: Actions = {
                 maxAge: 60 * 60 * 24 * 7 
             });
 
+            if (user.is_verified === false) {
+                cookies.delete('token', { path: '/' });
+                cookies.delete('user_info', { path: '/' });
+
+                return fail(403, {
+                    message: 'Please verify your email before logging in.',
+                });
+            }
+
         } catch (err: any) {
             if (err.response?.status === 401 && err.response?.data?.message === 'You are banned') {
-                return fail(403, { message: 'Your account has been banned. Please contact support for more information.' });
+                return fail(403, { message: 'Your account has been banned. Please contact support for more information.'});
             }
-            return fail(401, { message: 'The email or password is incorrect.' });
+            return fail(401, { message: 'The email or password is incorrect.'});
         }
         
         throw redirect(303, '/journals');
