@@ -56,14 +56,14 @@
   </div>
 
   <!-- Bottom -->
-  <div class="p-4 space-y-4">
-      <ProfileCard
+  <div class="p-4 space-y-3 w-full flex flex-col items-stretch">
+
+    <ProfileCard
       name={user?.name}
       email={user?.email}
     />
-  </div>
 
-  <div class="p-4 space-y-4 w-full flex flex-col items-stretch">
     <LogoutButton />
+
   </div>
 </aside>

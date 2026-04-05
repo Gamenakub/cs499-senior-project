@@ -11,7 +11,7 @@ function extractPayload(searchData: any) {
 		yearFrom: p.year_from ?? null,
 		yearTo: p.year_to ?? null,
 		journalId: p.journal_id ?? null,
-		issueId: p.issue_id ?? null
+		issueId: p.issue_id ?? null,
 	};
 }
 
@@ -54,14 +54,26 @@ export const load: PageServerLoad = async ({ params, url, cookies }) => {
 					...withAuth(token),
 					params: { page, pagesize: 10 }
 				}),
-			apiClient.get('/journals', withAuth(token))
+			apiClient.get('/journals', withAuth(token)),
 		]);
+		
 
 		const searchData = searchRes.data?.data ?? {};
 		const results = resultsRes.data;
 
 		const payload = extractPayload(searchData);
 		const suggested = extractSuggested(searchData);
+
+		let issues: any[] = [];
+
+		if (payload.journalId) {
+			const issueRes = await apiClient.get(
+				`/journals/${payload.journalId}`,
+				withAuth(token)
+			);
+
+			issues = issueRes.data?.issues ?? [];
+		}
 
 		const list = Array.isArray(results?.data) ? results.data : [];
 
@@ -100,11 +112,13 @@ export const load: PageServerLoad = async ({ params, url, cookies }) => {
 			yearTo: payload.yearTo,
 			journalId: payload.journalId,
 			issueId: payload.issueId,
-
+			searchDate: searchData?.created_at ?? null,
+		
 			sessionId,
 			previousFilters: currentFilters,
 			suggested,
-			journals: journalsRes.data?.journals ?? []
+			journals: journalsRes.data?.journals ?? [],
+			issues
 		};
 
 	} catch (err: any) {
