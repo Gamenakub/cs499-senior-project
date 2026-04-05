@@ -222,7 +222,7 @@ def map_article_topics_full(
         matched = False
 
         for r in results:
-            if r["score"] >= 0.9:
+            if r["score"] >= 0.95:
 
                 resolved = neo4j.resolve_preferential_equivalent(
                     r["label"]
@@ -248,7 +248,7 @@ def map_article_topics_full(
                 )
 
                 for r in results_ex:
-                    if r["score"] >= 0.9:
+                    if r["score"] >= 0.95:
 
                         resolved = neo4j.resolve_preferential_equivalent(
                             r["label"]
@@ -269,7 +269,7 @@ def map_article_topics_full(
         results = neo4j.search_similar_topics(emb.tolist())
 
         for r in results:
-            if r["score"] >= 0.9:
+            if r["score"] >= 0.95:
 
                 resolved = neo4j.resolve_preferential_equivalent(
                     r["label"]
