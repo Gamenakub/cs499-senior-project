@@ -2,6 +2,7 @@
   export let data;
 
   const journalApi = data.journalApi;
+  import Breadcrumb from '$lib/components/Breadcrumb.svelte';
 
   function confirmDelete(event: Event) {
     if (!confirm('Delete this API?')) {
@@ -10,13 +11,12 @@
   }
 </script>
 
-<div class="flex items-center gap-2 text-sm mb-3">
-  <a href="/journal-apis" class="text-blue-600 underline">
-    Article Sync
-  </a>
-  <span class="text-gray-400">/</span>
-  <span class="text-gray-500">{journalApi.name}</span>
-</div>
+<Breadcrumb
+  items={[
+    { label: 'Article Sync', href: '/journal-apis' },
+    { label: journalApi.name }
+  ]}
+/>
 
 <div class="flex justify-between items-start mb-4">
   <div>

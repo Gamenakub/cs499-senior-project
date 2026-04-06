@@ -11,7 +11,7 @@ export const load: PageServerLoad = async ({ params, cookies }) => {
 
     try {
         const res = await apiClient.get(`/journal-apis/${params.id}/articles`, withAuth(token));
-
+        
         return {
             journalApi: res.data.journal_api,
             articles: res.data.articles ?? []

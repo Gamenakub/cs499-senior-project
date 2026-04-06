@@ -1,23 +1,17 @@
 <script lang="ts">
   export let data;
   export let form;
-
+  import Breadcrumb from '$lib/components/Breadcrumb.svelte';
   const journalApi = data.journalApi;
 </script>
 
-<div class="flex items-center gap-2 text-sm mb-3">
-  <a href="/journal-apis" class="text-blue-600 underline">
-    Article Sync
-  </a>
-  <span class="text-gray-400">/</span>
-  <a
-    href={`/journal-apis/${journalApi.id}`}
-    class="text-blue-600 underline">
-    {journalApi.name}
-  </a>
-  <span class="text-gray-400">/</span>
-  <span class="text-gray-500">Edit</span>
-</div>
+<Breadcrumb
+  items={[
+    { label: 'Article Sync', href: '/journal-apis' },
+    { label: journalApi.name, href: `/journal-apis/${journalApi.id}` },
+    { label: 'Edit' }
+  ]}
+/>
 
 <h1 class="text-2xl font-semibold mb-4">
   Edit Journal API
