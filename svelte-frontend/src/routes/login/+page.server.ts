@@ -28,10 +28,7 @@ export const actions: Actions = {
                 maxAge: 60 * 60 * 24 * 7 
             });
 
-            if (user.is_verified === false) {
-                cookies.delete('token', { path: '/' });
-                cookies.delete('user_info', { path: '/' });
-
+            if (!user.is_verified) {
                 return fail(403, {
                     message: 'Please verify your email before logging in.',
                 });

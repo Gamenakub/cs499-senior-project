@@ -6,12 +6,15 @@
 
     let isLoading = $state(false);
 
+    let password = $state('');
+
     const handleLogin: SubmitFunction = () => {
         isLoading = true;
         
         return async ({ update }) => {
-            await update(); 
-            isLoading = false; 
+            await update();
+            password = '';
+            isLoading = false;
         };
     };
 </script>
@@ -50,6 +53,7 @@
                     type="password" 
                     id="password" 
                     name="password" 
+                    bind:value={password}
                     required
                     disabled={isLoading}
                     class="w-full px-4 py-2 border border-slate-300 rounded-lg outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
