@@ -53,9 +53,6 @@ class FinalizeSyncJob implements ShouldQueue
             ]);
 
         }
-        Log::info('FINALIZE', [
-            'hasRecords' => Cache::get("sync_has_records_{$this->journalApiId}"),
-        ]);
 
         broadcast(new SyncProgressUpdated(
             $this->journalApiId,

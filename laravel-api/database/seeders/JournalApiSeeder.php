@@ -48,7 +48,5 @@ class JournalApiSeeder extends Seeder
         foreach ($journals as $journal) {
             JournalApi::factory()->create($journal);
         }
-
-        JournalApi::factory()->count(5)->create();
     }
 }

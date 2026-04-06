@@ -52,8 +52,12 @@ class UserArticleCollectionController extends Controller
         $user = auth()->user();
 
         $key = "favorite:{$user->id}:{$articleId}";
-
-        $exists = Cache::remember($key, 300, function () use ($user, $articleId) {
+        if (Cache::has($key)) {
+            Log::info("Cache HIT: {$key}");
+        } else {
+            Log::info("Cache MISS: {$key}");
+        }
+        $exists = Cache::remember($key, 60 * 60 * 24, function () use ($user, $articleId) {
             return DB::table('user_article_collections')
                 ->where('user_id', $user->id)
                 ->where('article_id', $articleId)

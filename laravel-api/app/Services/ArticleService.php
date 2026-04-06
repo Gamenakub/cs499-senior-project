@@ -82,7 +82,14 @@ class ArticleService
     }
     public function find($id)
     {
-        return Cache::remember("article:{$id}", 600, function () use ($id) {
+        $key = "article:{$id}";
+
+        if (Cache::has($key)) {
+            Log::info("Cache HIT: {$key}");
+        } else {
+            Log::info("Cache MISS: {$key}");
+        }
+        return Cache::remember($key, 60 * 60 * 24, function () use ($id) {
             $record = $this->repo->findById($id);
             if (!$record) return null;
 

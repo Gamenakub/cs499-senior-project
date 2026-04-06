@@ -44,7 +44,6 @@ class SaveArticlesJob implements ShouldQueue
             ->values()
             ->all();
 
-        Log::info($records);
         $ids = [];
 
         foreach ($records as $r) {
