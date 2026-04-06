@@ -177,5 +177,5 @@ http://localhost:3000
 ## หมายเหตุสำหรับผู้ตรวจ
 
 * Repository: [https://github.com/Gamenakub/cs499-senior-project](https://github.com/Gamenakub/cs499-senior-project)
-* Version: 1.0.0
+* Version: 1.0.1
 
