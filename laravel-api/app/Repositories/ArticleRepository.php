@@ -82,6 +82,7 @@ class ArticleRepository
         $result = $this->client->run('
         MATCH (a:Article)
         WHERE a.article_url IN $urls
+        AND a.sync_status IN ["done", "saved"]
         RETURN a.article_url AS url
     ', ['urls' => $urls]);
 
@@ -96,7 +97,7 @@ class ArticleRepository
         $data = $this->flattenProperties($data);
         try {
             $this->client->run('
-            MERGE (a:Article {article_id: $article_id})
+            MERGE (a:Article {article_url: $article_url})
             SET a += $data
 
             MERGE (j:Journal {name: $journal})
@@ -129,7 +130,7 @@ class ArticleRepository
             MERGE (y:Year {value: year})
             MERGE (y)-[:publicationYearOf]->(a)
             ', [
-                'article_id' => $data['article_id'],
+                'article_url' => $data['article_url'],
                 'data' => $data,
 
                 'journal' => $data['journal_en'] ?? $data['journal_th'] ?? null,

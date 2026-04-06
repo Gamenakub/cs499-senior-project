@@ -12,6 +12,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
 use App\Events\SyncProgressUpdated;
+use Throwable;
 
 class AnalyzeArticlesChunkJob implements ShouldQueue
 {
@@ -26,13 +27,17 @@ class AnalyzeArticlesChunkJob implements ShouldQueue
 
     public function handle(ArticleRepository $repo): void
     {
-        $response = Http::timeout(300)->post(
+        if ($this->batch()?->cancelled()) {
+            return;
+        }
+
+        $response = Http::timeout(280)->post(
             env('PYTHON_API_URL') . '/analyze',
             $this->articles
         );
 
         if (!$response->successful()) {
-            return;
+            throw new \Exception('Analyze API failed');
         }
 
         $data = $response->json();
@@ -76,13 +81,18 @@ class AnalyzeArticlesChunkJob implements ShouldQueue
 
             broadcast(new SyncProgressUpdated(
                 $this->journalApiId,
-                'processing',
+                'syncing',
                 $progress,
                 "กำลังประมวลผล {$done}/{$total}"
             ));
 
-            Cache::put("sync_stage_{$this->journalApiId}", 'processing', now()->addMinutes(30));
+            Cache::put("sync_stage_{$this->journalApiId}", 'syncing', now()->addMinutes(30));
             Cache::put("sync_message_{$this->journalApiId}", "กำลังประมวลผล {$done}/{$total}", now()->addMinutes(30));
         }
+    }
+
+    public function failed(Throwable $e)
+    {
+        $this->batch()?->cancel();
     }
 }

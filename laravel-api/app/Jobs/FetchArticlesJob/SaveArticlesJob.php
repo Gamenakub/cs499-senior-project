@@ -10,6 +10,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class SaveArticlesJob implements ShouldQueue
 {
@@ -27,35 +28,27 @@ class SaveArticlesJob implements ShouldQueue
     {
         broadcast(new SyncProgressUpdated(
             $this->journalApiId,
-            'fetching',
+            'syncing',
             0,
             'กำลังจัดเก็บข้อมูลก่อนการประมวลผล'
         ));
-        Cache::put("sync_stage_{$this->journalApiId}", 'fetching', now()->addMinutes(30));
+        Cache::put("sync_stage_{$this->journalApiId}", 'syncing', now()->addMinutes(30));
         Cache::put("sync_message_{$this->journalApiId}", 'กำลังจัดเก็บข้อมูลก่อนการประมวลผล', now()->addMinutes(30));
 
         $journalApi = JournalApi::findOrFail($this->journalApiId);
 
         $records = Cache::get("sync_processed_{$journalApi->id}", []);
 
+        Log::info($records);
         $ids = [];
 
         foreach ($records as $r) {
 
             $r['journal_api_id'] = $this->journalApiId;
+            $r['sync_status'] = 'syncing';
 
             $ids[] = $service->create($r);
         }
-        Cache::put("sync_ids_{$journalApi->id}", $ids, now()->addHours(2));
-
-        broadcast(new SyncProgressUpdated(
-            $this->journalApiId,
-            'processing',
-            0,
-            'กำลังประมวลผลข้อมูล'
-        ));
-        Cache::put("sync_stage_{$this->journalApiId}", 'fetching');
-        Cache::put("sync_message_{$this->journalApiId}", 'กำลังประมวลผลข้อมูล');
-
+        Cache::put("sync_ids_{$journalApi->id}", $ids, now()->addMinutes(30));
     }
 }

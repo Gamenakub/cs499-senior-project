@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessSearchJob;
 use App\Models\SearchResult;
 use App\Models\SearchSession;
 use Illuminate\Http\Request;
@@ -48,55 +49,23 @@ class SearchSessionController extends Controller
             'issue_id' => $request->input('issue_id'),
         ];
 
-        $endpoint = $isAdvanced ? '/search-advance' : '/search';
-
-        $response = Http::timeout(0)
-            ->post(env('PYTHON_API_URL') . $endpoint, $payload);
-
-        $data = $response->json();
-
-        $results = $data['results'] ?? [];
-        $narrower = $data['narrower_topics'] ?? [];
-        $broader = $data['broader_topics'] ?? [];
-
-        $payload = [
-            'query' => $request->input('query'),
-            'year_from' => $request->input('year_from'),
-            'year_to' => $request->input('year_to'),
-            'authors' => $request->input('authors', []),
-            'journal_id' => $request->input('journal_id'),
-            'issue_id' => $request->input('issue_id'),
-        ];
-
         $session = SearchSession::create([
             'user_id' => auth()->id(),
             'payload' => $payload,
-            'narrower_topics' => $narrower,
-            'broader_topics' => $broader,
+            'narrower_topics' => [],
+            'broader_topics' => [],
         ]);
 
-        $data = [];
-
-        foreach ($results as $i => $r) {
-            $data[] = [
-                'search_session_id' => $session->id,
-                'article_id' => $r['id'],
-                'score' => $r['score'],
-                'rank' => $i + 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
-        }
-
-        SearchResult::insert($data);
+        ProcessSearchJob::dispatch(
+            $session->id,
+            $payload,
+            $isAdvanced
+        );
 
         return response()->json([
             'data' => [
                 'id' => $session->id,
-                'payload' => $session->payload,
-                'narrower_topics' => $narrower,
-                'broader_topics' => $broader,
-                'created_at' => $session->created_at
+                'status' => 'processing'
             ]
         ]);
     }
@@ -173,6 +142,7 @@ class SearchSessionController extends Controller
                 'payload' => $session->payload,
                 'narrower_topics' => $session->narrower_topics ?? [],
                 'broader_topics' => $session->broader_topics ?? [],
+                'status' => $session->status,
                 'created_at' => $session->created_at
             ]
         ]);

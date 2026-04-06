@@ -72,6 +72,9 @@ class JournalApiController extends Controller
     {
         Gate::authorize('sync', JournalApi::class);
 
+        Cache::forget("sync_stage_{$journalApi->id}");
+        Cache::forget("sync_message_{$journalApi->id}");
+
         dispatch(new SyncJournalJob($journalApi->id));
 
         return response()->json([

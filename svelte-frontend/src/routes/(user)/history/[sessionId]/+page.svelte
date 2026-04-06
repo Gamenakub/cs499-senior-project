@@ -1,5 +1,14 @@
 <script lang="ts">
+    import { onMount, onDestroy } from 'svelte';
+    import { getEcho } from '$lib/broadcasting/echo';
+
 	let { data } = $props();
+
+    let progress = data.progress ?? 0;
+    let status = data.status;
+    let message = data.message ?? '';
+
+    let channel;
 
 	const articles = data.articles ?? [];
 	const page = data.page ?? 1;
@@ -28,6 +37,25 @@
 		yearTo ||
 		selectedJournal ||
 		selectedIssue;
+
+    onMount(() => {
+        if (!sessionId) return;
+
+        const echo = getEcho();
+
+        const channel = echo.private(`search.${sessionId}`)
+            .listen('.SearchProgressUpdated', (e: any) => {
+                if (e.stage === 'done') {
+                    location.reload();
+                }
+            });
+    });
+
+    onDestroy(() => {
+        if (channel) {
+            channel.stopListening('.SearchProgressUpdated');
+        }
+    });
 
 	function getJournalName() {
 		const j = journals.find((j) => String(j.id) === selectedJournal);
@@ -185,7 +213,7 @@
 </aside>
 
 <!-- RESULTS -->
-<main class="flex-1 overflow-y-auto p-12 bg-slate-50">
+<main class="relative flex-1 overflow-y-auto p-12 bg-slate-50">
 
 	{#if !hasFilters}
 		<div class="h-full flex items-center justify-center">
@@ -198,7 +226,10 @@
 				</p>
 			</div>
 		</div>
-
+{:else if status === 'processing'}
+    <div class="absolute inset-0 flex items-center justify-center bg-white/70">
+        <div class="animate-spin h-16 w-16 border-4 border-gray-400 border-t-gray-800 rounded-full"></div>
+    </div>
 	{:else if articles.length === 0}
 		<div class="h-full flex items-center justify-center">
 			<header class="mb-10 space-y-4">
@@ -229,7 +260,7 @@
 			<h1 class="text-3xl font-bold">
 				Search Results
 			</h1>
-			
+
 			{#if searchDate}
 				<div class="text-sm text-gray-500">
 					Searched on {formatDateTime(searchDate)}

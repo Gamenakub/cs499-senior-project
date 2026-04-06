@@ -2,6 +2,7 @@
 
 namespace App\Jobs\FetchArticlesJob;
 
+use App\Exceptions\NoRecordsException;
 use App\Models\JournalApi;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -29,12 +30,24 @@ class SyncJournalJob implements ShouldQueue
             'sync_status' => 'syncing'
         ]);
 
+        $id = $journalApi->id;
+
         Bus::chain([
-            new FetchOaiRecordsJob($journalApi->id),
-            new ProcessRecordsJob($journalApi->id),
-            new SaveArticlesJob($journalApi->id),
-            new AnalyzeTopicsJob($journalApi->id),
-            new FinalizeSyncJob($journalApi->id),
-        ])->dispatch();
+            new FetchOaiRecordsJob($id),
+            new ProcessRecordsJob($id),
+            new SaveArticlesJob($id),
+            new AnalyzeTopicsJob($id),
+            new FinalizeSyncJob($id),
+        ])
+            ->catch(function ($e) use ($id) {
+
+                if ($e instanceof NoRecordsException) {
+                    dispatch(new FinalizeSyncJob($id));
+                    return;
+                }
+
+                dispatch(new FinalizeFailedJob($id, $e->getMessage()));
+            })
+            ->dispatch();
     }
 }

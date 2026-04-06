@@ -23,12 +23,16 @@
           if (i === -1) return;
 
           if (e.progress >= 100) {
-            apis[i] = {
-              ...apis[i],
-              progress: 100,
-              message: e.message,
-              stage: e.stage
-            };
+            apis = apis.map(a =>
+              a.id === api.id
+                ? {
+                    ...a,
+                    progress: 100,
+                    message: e.message,
+                    sync_status: e.stage
+                  }
+                : a
+            );
 
             setTimeout(() => {
               invalidateAll();
@@ -36,12 +40,16 @@
             return;
           }
 
-          apis[i] = {
-            ...apis[i],
-            progress: e.progress,
-            message: e.message,
-            stage: e.stage
-          };
+          apis = apis.map(a =>
+            a.id === api.id
+              ? {
+                  ...a,
+                  progress: e.progress,
+                  message: e.message,
+                  sync_status: e.stage
+                }
+              : a
+          );
         });
     });
   });
@@ -62,28 +70,21 @@
     try {
       const formEl = event.currentTarget as HTMLFormElement;
 
-      const res = await fetch(formEl.action, {
+      await fetch(formEl.action, {
         method: 'POST',
         body: new FormData(formEl)
       });
 
-      let result;
-
-      try {
-        result = await res.json();
-      } catch {
-        result = null;
-      }
-
-      const i = apis.findIndex(a => a.id === id);
-      if (i !== -1) {
-        apis[i] = {
-          ...apis[i],
-          stage: 'starting',
-          progress: 0,
-          message: 'กำลังเริ่มต้น...'
-        };
-      }
+      apis = apis.map(a =>
+        a.id === id
+          ? {
+              ...a,
+              sync_status: 'syncing',
+              progress: 0,
+              message: 'กำลังเริ่มต้น...'
+            }
+          : a
+      );
 
     } catch (err) {
       console.error(err);
@@ -143,70 +144,65 @@
           </td>
 
           <td class="px-6 py-4 text-right">
+            <div class="flex items-center justify-end gap-3">
 
-            <!-- ✅ DONE -->
-            {#if api.sync_status === 'done' || api.stage === 'done'}
-              <a
-                href={`/journal-apis/${api.id}/articles`}
-                class="inline-flex items-center justify-center
-                       w-28 h-10 text-sm font-semibold
-                       bg-green-50 text-green-700 border border-green-200
-                       rounded-md hover:bg-green-100">
-                Results
-              </a>
+              {#if api.message}
+                <span class="text-xs text-gray-500 whitespace-nowrap">
+                  {api.message}
+                </span>
+              {/if}
 
-            <!-- ✅ กำลังทำ (มี stage เท่านั้นถึงจะแสดง) -->
-            {:else if api.stage}
-              <div class="w-28">
-                <div class="text-xs text-gray-500">
-                  {api.message ?? 'กำลังทำ...'}
+              {#if api.sync_status === 'syncing'}
+                <div class="w-28">
+                  <div class="w-full bg-gray-200 rounded h-2">
+                    <div
+                      class="bg-blue-500 h-2 rounded transition-all"
+                      style="width: {api.progress ?? 0}%"
+                    />
+                  </div>
                 </div>
 
-                <div class="w-full bg-gray-200 rounded h-2 mt-1">
-                  <div
-                    class="bg-blue-500 h-2 rounded transition-all"
-                    style="width: {api.progress ?? 0}%"
-                  />
-                </div>
-              </div>
-
-            <!-- ✅ ยังไม่เคยกด -->
-            {:else}
-              <form
-                method="POST"
-                action="?/sync"
-                on:submit={(e) => handleSubmit(e, api.id)}
-                class="inline">
-
-                <input type="hidden" name="id" value={api.id} />
-
-                <button
-                  type="submit"
-                  disabled={loadingId === api.id}
-                  class="relative inline-flex items-center justify-center
+              {:else if api.sync_status === 'done'}
+                <a
+                  href={`/journal-apis/${api.id}/articles`}
+                  class="inline-flex items-center justify-center
                          w-28 h-10 text-sm font-semibold
-                         bg-blue-50 text-blue-700 border border-blue-200
-                         rounded-md hover:bg-blue-100
-                         disabled:opacity-60">
+                         bg-green-50 text-green-700 border border-green-200
+                         rounded-md hover:bg-green-100">
+                  Results
+                </a>
 
-                  {#if loadingId === api.id}
-                    <svg class="w-5 h-5 animate-spin"
-                         fill="none"
-                         viewBox="0 0 24 24"
-                         stroke="currentColor">
-                      <path stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M4 4v5h.582m15.356-2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0A8.003 8.003 0 014.582 15m15.356 2H15" />
-                    </svg>
-                  {:else}
-                    Sync
-                  {/if}
+              {:else}
+                <form
+                  method="POST"
+                  action="?/sync"
+                  on:submit={(e) => handleSubmit(e, api.id)}
+                  class="inline">
 
-                </button>
-              </form>
-            {/if}
+                  <input type="hidden" name="id" value={api.id} />
 
+                  <button
+                    type="submit"
+                    disabled={loadingId === api.id}
+                    class="relative inline-flex items-center justify-center
+                           w-28 h-10 text-sm font-semibold
+                           bg-blue-50 text-blue-700 border border-blue-200
+                           rounded-md hover:bg-blue-100
+                           disabled:opacity-60">
+
+                    {#if loadingId === api.id}
+                      <svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24">
+                        <path d="M4 4v5h.582..." />
+                      </svg>
+                    {:else}
+                      Sync
+                    {/if}
+
+                  </button>
+                </form>
+              {/if}
+
+            </div>
           </td>
         </tr>
       {/each}

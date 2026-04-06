@@ -12,7 +12,8 @@ class SearchSession extends Model
         'query',
         'payload',
         'narrower_topics',
-        'broader_topics'
+        'broader_topics',
+        'status'
     ];
 
     protected $casts = [

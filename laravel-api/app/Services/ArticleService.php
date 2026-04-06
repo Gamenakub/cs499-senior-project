@@ -72,8 +72,6 @@ class ArticleService
         $existing = $this->repo->findExistingUrls($urls);
 
         $existingMap = array_flip($existing);
-        Log::info('URLS', $urls);
-        Log::info('EXISTING', $existing);
         return collect($records)
             ->filter(function ($r) use ($existingMap) {
                 $url = $r['article_url'] ?? null;
@@ -85,7 +83,6 @@ class ArticleService
     public function find($id)
     {
         return Cache::remember("article:{$id}", 600, function () use ($id) {
-            Log::info("🔥 CACHE MISS: {$id}");
             $record = $this->repo->findById($id);
             if (!$record) return null;
 

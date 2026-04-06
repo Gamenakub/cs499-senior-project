@@ -112,6 +112,8 @@ Route::middleware(['auth:sanctum', 'verified'])->as('api.')->group(function () {
     Route::get('/users/{user}', [UserController::class, 'show']);
 
     Route::patch('/users/{user}/toggle-ban', [UserController::class, 'toggleBan']);
+
+    Route::get('/search/{id}/progress', [SearchSessionController::class, 'progress']);
 });
 
 Broadcast::routes(['middleware' => ['auth:sanctum']]);

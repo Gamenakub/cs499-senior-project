@@ -2,6 +2,7 @@
 
 namespace App\Jobs\FetchArticlesJob;
 
+use App\Events\SyncProgressUpdated;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -9,12 +10,13 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Bus;
 use App\Repositories\ArticleRepository;
 use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 class AnalyzeTopicsJob implements ShouldQueue
 {
     use Dispatchable, Queueable, SerializesModels;
 
-    public $timeout = 600;
+    public $timeout = 900;
 
     public function __construct(public int $journalApiId) {}
 
@@ -47,15 +49,28 @@ class AnalyzeTopicsJob implements ShouldQueue
         $chunks = array_chunk($articles, 10);
 
         $jobs = [];
+        broadcast(new SyncProgressUpdated(
+            $this->journalApiId,
+            'syncing',
+            0,
+            "กำลังประมวลผลข้อมูล 0/{$total}"
+        ));
+        Cache::put("sync_stage_{$this->journalApiId}", 'syncing');
+        Cache::put("sync_message_{$this->journalApiId}", "กำลังประมวลผลข้อมูล 0/{$total}");
 
         foreach ($chunks as $chunk) {
             $jobs[] = new MapTopicsChunkJob($chunk);
             $jobs[] = new AnalyzeArticlesChunkJob($chunk, $this->journalApiId);
         }
 
+        $journalApiId = $this->journalApiId;
+
         Bus::batch($jobs)
-            ->then(function () {
-                FinalizeSyncJob::dispatch($this->journalApiId);
+            ->then(function () use ($journalApiId) {
+                FinalizeSyncJob::dispatch($journalApiId);
+            })
+            ->catch(function () use ($journalApiId) {
+                FinalizeSyncJob::dispatch($journalApiId);
             })
             ->dispatch();
     }

@@ -28,11 +28,11 @@ class ProcessRecordsJob implements ShouldQueue
     {
         broadcast(new SyncProgressUpdated(
             $this->journalApiId,
-            'cleaning',
+            'syncing',
             0,
             'กำลังทำความสะอาดข้อมูล'
         ));
-        Cache::put("sync_stage_{$this->journalApiId}", 'cleaning', now()->addMinutes(30));
+        Cache::put("sync_stage_{$this->journalApiId}", 'syncing', now()->addMinutes(30));
         Cache::put("sync_message_{$this->journalApiId}", 'กำลังทำความสะอาดข้อมูล', now()->addMinutes(30));
 
         $journalApi = JournalApi::findOrFail($this->journalApiId);
@@ -87,6 +87,10 @@ class ProcessRecordsJob implements ShouldQueue
         $records = $service->filterDuplicateWithNeo4j($records);
 
         Cache::put("sync_processed_{$journalApi->id}", $records, now()->addHours(2));
+        $hasRecords = !empty($records);
+
+        Cache::put("sync_has_records_{$journalApi->id}", $hasRecords, now()->addMinutes(30));
+
     }
 
     private function cleanXml(string $xml): string
