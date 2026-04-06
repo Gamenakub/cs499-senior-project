@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Services;
+
+use App\Helpers\IssueMapper;
+use App\Helpers\JournalMapper;
+use App\Repositories\JournalRepository;
+
+class JournalService
+{
+    protected $repo;
+
+    public function __construct(JournalRepository $repo)
+    {
+        $this->repo = $repo;
+    }
+
+    public function getAll()
+    {
+        $records = $this->repo->getAll();
+
+        $journals = collect($records)->map(function ($r) {
+            $j = $r->get('j')->getProperties()->toArray();
+
+            $j['issues_count'] = $r->get('issues_count');
+            $j['articles_count'] = $r->get('articles_count');
+
+            return JournalMapper::map($j);
+        });
+
+        $statsRecord = $this->repo->getStats();
+
+        $stats = [
+            'total' => $statsRecord->get('total'),
+            'included' => $statsRecord->get('included'),
+            'excluded' => $statsRecord->get('excluded'),
+        ];
+
+        return compact('journals', 'stats');
+    }
+
+    public function find($id)
+    {
+        $record = $this->repo->findWithIssues($id);
+
+        if (!$record) return null;
+
+        $j = $record->get('j')->getProperties()->toArray();
+
+        $journal = JournalMapper::map($j);
+
+        $journal['issues'] = collect($record->get('issues')->toArray())
+            ->map(fn($v) => IssueMapper::map($v->toArray()))
+            ->values();
+
+        return $journal;
+    }
+}

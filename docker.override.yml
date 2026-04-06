@@ -1,0 +1,24 @@
+services:
+  laravel-api:
+    networks:
+      - shared-network
+    environment:
+      - PYTHON_API_URL=http://python-api:8000
+
+  python-api:
+    networks:
+      - shared-network
+
+  svelte-frontend:
+    networks:
+      - shared-network
+    environment:
+      - LARAVEL_API_URL=http://laravel-api
+
+  neo4j:
+    networks:
+      - shared-network
+
+networks:
+  shared-network:
+    name: cs499-project-network

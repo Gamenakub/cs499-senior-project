@@ -1,0 +1,70 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+
+class UserFactory extends Factory
+{
+    protected static ?string $password;
+
+    public function definition(): array
+    {
+        $createdAt = fake()->dateTimeBetween(
+            '2025-01-01',
+            '2025-12-31'
+        );
+
+        $lastLogin = fake()->dateTimeBetween(
+            $createdAt,
+            '2025-12-31'
+        );
+
+        return [
+            'name' => fake()->name(),
+            'email' => fake()->unique()->safeEmail(),
+
+            'email_verified_at' => fake()->boolean(80) ? $createdAt : null,
+
+            'password' => static::$password ??= Hash::make('password'),
+
+            'profile_path' => fake()->boolean(70)
+                ? 'https://i.pravatar.cc/300?u=' . fake()->uuid()
+                : null,
+
+            'status' => fake()->randomElement(UserStatus::cases()),
+            'role' => UserRole::USER,
+
+            'remember_token' => Str::random(10),
+
+            'created_at' => $createdAt,
+            'last_login' => $lastLogin,
+            'updated_at' => $lastLogin,
+        ];
+    }
+
+    public function active(): static
+    {
+        return $this->state(fn () => [
+            'status' => UserStatus::ACTIVE,
+        ]);
+    }
+
+    public function banned(): static
+    {
+        return $this->state(fn () => [
+            'status' => UserStatus::BANNED,
+        ]);
+    }
+
+    public function unverified(): static
+    {
+        return $this->state(fn () => [
+            'email_verified_at' => null,
+        ]);
+    }
+}

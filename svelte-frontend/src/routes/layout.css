@@ -1,0 +1,8 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+
+body {
+  font-family: "Google Sans", sans-serif;
+}
+
+

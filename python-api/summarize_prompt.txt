@@ -1,0 +1,27 @@
+Given the article title, keywords, and abstract, determine whether the article is WITHIN COMPUTING SCOPE or OUTSIDE COMPUTING SCOPE.
+
+WITHIN COMPUTING SCOPE if the work clearly involves computer science, information technology, or applied computing, including but not limited to:
+Algorithms, models, computation, simulation, AI/ML
+Software, systems, platforms, databases, or applications
+Data processing, analytics, information retrieval, visualization
+Human–computer interaction, UX, VR/AR, interactive systems
+Applied computing domains (e.g. EdTech, HealthTech, GovTech, AgriTech, Business IT) where digital systems or computational methods are essential
+
+OUTSIDE COMPUTING SCOPE if the work is mainly:
+Conceptual, policy, or theoretical discussion without computing methods
+Education, social, business, or agriculture studies using only surveys, interviews, or descriptive statistics
+Non-computational biological, social, or humanities research
+
+Respond in JSON ONLY using this schema:
+
+[
+  {{
+    "title": "<article title>",
+    "relevant": true | false,
+  }}
+]
+
+Article text:
+"""
+{articles}
+"""

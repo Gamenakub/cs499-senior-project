@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pydantic
+python-dotenv
+google-genai
+sentence-transformers
+neo4j
+numpy
+rank-bm25
+pythainlp

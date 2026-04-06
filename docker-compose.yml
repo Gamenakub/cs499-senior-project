@@ -1,0 +1,9 @@
+name: cs499-project
+
+include:
+  - path: laravel-api/compose.yaml
+    env_file: laravel-api/.env
+  - path: python-api/docker-compose.yml
+    env_file: python-api/.env
+  - path: svelte-frontend/docker-compose.yml
+    env_file: svelte-frontend/.env

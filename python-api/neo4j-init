@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -e
+
+if [ ! -d "/data/databases/neo4j" ] && [ -f "/import/neo4j.dump" ]; then
+  echo "First start: restoring Neo4j database..."
+
+  neo4j-admin database load neo4j \
+    --from-path=/import \
+    --overwrite-destination \
+    --verbose
+fi
+
+echo "Starting Neo4j..."
+exec /startup/docker-entrypoint.sh neo4j
