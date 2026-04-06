@@ -7,7 +7,7 @@
   let sidebarOpen = false;
 </script>
 
-<div class="flex h-screen overflow-hidden bg-gray-100">
+<div class="flex h-screen bg-gray-100">
 
   <Sidebar
     open={sidebarOpen}

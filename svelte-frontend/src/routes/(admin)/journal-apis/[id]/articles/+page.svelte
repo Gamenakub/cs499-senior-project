@@ -36,7 +36,6 @@
   ซึ่งอาจมีความคลาดเคลื่อนหรือไม่สมบูรณ์ กรุณาตรวจสอบความถูกต้องก่อนนำไปใช้ในการตัดสินใจ
 </div>
 
-<!-- 🔥 Alert Message -->
 {#if form?.success}
   <div class="mb-4 p-3 rounded bg-green-100 text-green-700 text-sm">
     {form.message}
@@ -47,7 +46,6 @@
   </div>
 {/if}
 
-<!-- 🔥 Save Button (SSR action) -->
 <form method="POST">
   <div class="mb-4 flex justify-end">
     <button
@@ -65,8 +63,9 @@
   <table class="w-full text-left table-fixed">
 
     <colgroup>
-      <col class="w-5/12" />
-      <col class="w-5/12" />
+      <col class="w-4/12" />
+      <col class="w-3/12" />
+      <col class="w-3/12" />
       <col class="w-2/12" />
     </colgroup>
 
@@ -79,6 +78,9 @@
           Authors
         </th>
         <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase">
+          Keywords
+        </th>
+        <th class="px-6 py-3 text-xs font-bold text-gray-500 uppercase">
           Status
         </th>
       </tr>
@@ -88,7 +90,6 @@
       {#each articles as article}
         <tr class="hover:bg-gray-50">
 
-          <!-- Title -->
           <td class="px-6 py-4 align-top">
             <div class="font-semibold text-sm text-gray-900">
               {article.title?.en || article.title?.th}
@@ -101,7 +102,6 @@
             {/if}
           </td>
 
-          <!-- Authors -->
           <td class="px-6 py-4 align-top">
             {#if article.authors?.length}
               <div class="flex flex-wrap gap-2">
@@ -116,7 +116,21 @@
             {/if}
           </td>
 
-          <!-- Status -->
+          <td class="px-6 py-4 align-top text-left">
+            {#if article.keywords?.length}
+              <div class="flex flex-wrap gap-2">
+                {#each article.keywords as keyword}
+                  <span
+                    class="inline-block text-xs font-medium px-3 py-1 rounded-full bg-gray-100 text-gray-700">
+                    {keyword}
+                  </span>
+                {/each}
+              </div>
+            {:else}
+              <span class="text-xs text-gray-400">-</span>
+            {/if}
+          </td>
+
           <td class="px-6 py-4">
             <span
               class={`inline-block text-xs font-medium px-3 py-1 rounded-full ${

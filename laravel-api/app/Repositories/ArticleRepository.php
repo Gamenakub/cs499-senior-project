@@ -95,41 +95,48 @@ class ArticleRepository
     public function upsert(array $data)
     {
         $data = $this->flattenProperties($data);
+
         try {
             $this->client->run('
-            MERGE (a:Article {article_url: $article_url})
-            SET a += $data
+        MERGE (a:Article {article_url: $article_url})
+        SET a += $data
 
-            MERGE (j:Journal {name: $journal})
-            ON CREATE SET j.id = randomUUID()
-            SET j.name_en = $journal_en,
-                j.name_th = $journal_th
+        MERGE (j:Journal {name: $journal})
+        ON CREATE SET j.id = randomUUID()
+        SET j.name_en = $journal_en,
+            j.name_th = $journal_th
 
-            MERGE (i:Issue {name: $issue})
-            ON CREATE SET i.id = randomUUID()
-            SET i.name_en = $issue_en,
-                i.name_th = $issue_th
+        MERGE (i:Issue {
+            name: $issue,
+            journal_name: $journal
+        })
+        ON CREATE SET i.id = randomUUID()
+        SET i.name_en = $issue_en,
+            i.name_th = $issue_th
 
-            MERGE (j)-[:hasIssue]->(i)
-            MERGE (i)-[:containsArticle]->(a)
+        MERGE (j)-[:hasIssue]->(i)
+        MERGE (i)-[:containsArticle]->(a)
 
-            WITH a, $authors AS authors, $published_at AS published_at
-            UNWIND authors AS author
+        WITH a, $authors AS authors, $published_at AS published_at
+        UNWIND authors AS author
 
-            MERGE (au:Author {name: author.name, language: author.language})
-            ON CREATE SET au.id = randomUUID()
+        MERGE (au:Author {
+            name: author.name,
+            language: author.language
+        })
+        ON CREATE SET au.id = randomUUID()
 
-            MERGE (au)-[r:writes]->(a)
-            SET r.order = author.order
+        MERGE (au)-[r:writes]->(a)
+        SET r.order = author.order
 
-            WITH a, published_at
-            WHERE published_at IS NOT NULL
+        WITH a, published_at
+        WHERE published_at IS NOT NULL
 
-            WITH a, substring(published_at, 0, 4) AS year
+        WITH a, substring(published_at, 0, 4) AS year
 
-            MERGE (y:Year {value: year})
-            MERGE (y)-[:publicationYearOf]->(a)
-            ', [
+        MERGE (y:Year {value: year})
+        MERGE (y)-[:publicationYearOf]->(a)
+        ', [
                 'article_url' => $data['article_url'],
                 'data' => $data,
 
@@ -148,7 +155,6 @@ class ArticleRepository
         } catch (\Throwable $e) {
             logger('NEO4J ERROR', ['error' => $e->getMessage()]);
         }
-
     }
 
     private function normalizeAuthor(string $name): string
@@ -257,29 +263,31 @@ class ArticleRepository
         WHERE a.article_id IN $ids
 
         OPTIONAL MATCH (a)<-[r:writes]-(au:Author)
-        OPTIONAL MATCH (i:Issue)-[:containsArticle]->(a)
-        OPTIONAL MATCH (j:Journal)-[:hasIssue]->(i)
-
         WITH a,
-        i.id AS issue_id,
-        i.name_th AS issue_name_th,
-        i.name_en AS issue_name_en,
-
-        j.id AS journal_id,
-        j.name_th AS journal_name_th,
-        j.name_en AS journal_name_en,
-
-        collect({
+        collect(DISTINCT {
             id: au.id,
             name: au.name,
             language: au.language,
             order: r.order
-        }) as authors
+        }) AS authors
 
-        RETURN a,
-        issue_id, issue_name_th, issue_name_en,
-        journal_id, journal_name_th, journal_name_en,
-        authors
+        OPTIONAL MATCH (i:Issue)-[:containsArticle]->(a)
+        WITH a, authors, head(collect(i)) AS i
+
+        OPTIONAL MATCH (j:Journal)-[:hasIssue]->(i)
+
+        RETURN DISTINCT
+            a,
+
+            i.id AS issue_id,
+            i.name_th AS issue_name_th,
+            i.name_en AS issue_name_en,
+
+            j.id AS journal_id,
+            j.name_th AS journal_name_th,
+            j.name_en AS journal_name_en,
+
+            authors
 
         ORDER BY a.published_at DESC
     ', ['ids' => $ids]);

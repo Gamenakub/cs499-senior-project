@@ -39,6 +39,11 @@ class SaveArticlesJob implements ShouldQueue
 
         $records = Cache::get("sync_processed_{$journalApi->id}", []);
 
+        $records = collect($records)
+            ->unique('article_url')
+            ->values()
+            ->all();
+
         Log::info($records);
         $ids = [];
 

@@ -207,7 +207,9 @@ class ArticleService
 
         $results = $this->repo->findManyByIds($ids);
 
-        return collect($results)->map(function ($r) use ($classifications) {
+        return collect($results)
+            ->unique(fn($r) => $r->get('a')->getProperty('article_url'))
+            ->map(function ($r) use ($classifications) {
 
             $article = $r->get('a')->getProperties()->toArray();
 

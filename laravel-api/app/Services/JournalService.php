@@ -15,11 +15,9 @@ class JournalService
         $this->repo = $repo;
     }
 
-    public function getAll($page = 1, $limit = 10)
+    public function getAll()
     {
-        $skip = ($page - 1) * $limit;
-
-        $records = $this->repo->getAll($limit, $skip);
+        $records = $this->repo->getAll();
 
         $journals = collect($records)->map(function ($r) {
             $j = $r->get('j')->getProperties()->toArray();

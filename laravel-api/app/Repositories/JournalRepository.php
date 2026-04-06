@@ -24,7 +24,7 @@ class JournalRepository
             ->build();
     }
 
-    public function getAll($limit = 10, $skip = 0)
+    public function getAll()
     {
         return $this->client->run('
             MATCH (j:Journal)
@@ -39,9 +39,7 @@ class JournalRepository
 
             RETURN j, issues_count, articles_count
             ORDER BY j.name
-            SKIP $skip
-            LIMIT $limit
-        ', compact('limit', 'skip'));
+        ');
     }
 
     public function getStats()

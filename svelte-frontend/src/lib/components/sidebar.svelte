@@ -45,6 +45,7 @@
     {#if user?.role === 'admin'}
       <SidebarItem href="/journals" label="Journal Library" />
       <SidebarItem href="/journal-apis" label="Article Sync" />
+      <SidebarItem href="/users" label="Users" />
     {/if}
 
     {#if user?.role === 'user'}
