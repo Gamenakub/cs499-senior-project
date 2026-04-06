@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-
+	import Breadcrumb from '$lib/components/Breadcrumb.svelte';
 	let { data, form } = $props();
 	let { user } = data;
 
@@ -29,7 +29,12 @@
 </script>
 
 <div class="space-y-6">
-
+	<Breadcrumb
+	items={[
+		{ label: 'User Management', href: '/users' },
+		{ label: user.name }
+	]}
+	/>
 	<div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
 		<div class="grid md:grid-cols-3">
 
